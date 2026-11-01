@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { combineDateTime, parseRentalPeriod, toDateTimeLocal } from "./rental-period.util";
+import { combineDateTime, formatLocalDateTime, parseRentalPeriod, toDateTimeLocal } from "./rental-period.util";
+
+test("formats selected dates and times consistently for summaries and date fields", () => {
+  assert.equal(formatLocalDateTime("2026-01-28T16:30"), "28/01/2026, 16:30");
+  assert.equal(formatLocalDateTime("2027-01-05T08:00"), "05/01/2027, 08:00");
+  assert.equal(formatLocalDateTime(""), "");
+});
 
 test("keeps UTC dates unchanged when reading URL search parameters", (context) => {
   context.mock.timers.enable({ apis: ["Date"], now: Date.UTC(2026, 10, 1) });

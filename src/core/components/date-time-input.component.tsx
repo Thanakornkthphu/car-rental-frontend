@@ -7,7 +7,7 @@ import { DayButton, DayPicker, NextMonthButton, PreviousMonthButton, useDayPicke
 import { Input } from "@/core/components/input.component";
 import { Select } from "@/core/components/select.component";
 import { Button } from "@/core/components/button.component";
-import { combineDateTime, toDateTimeLocal } from "@/core/utils/rental-period.util";
+import { combineDateTime, formatLocalDateTime, toDateTimeLocal } from "@/core/utils/rental-period.util";
 import "@daypicker/react/style.css";
 
 interface DateTimeInputProps {
@@ -26,7 +26,6 @@ const HOURS_PER_DAY = 24;
 const MINUTES_PER_HOUR = 60;
 const HOURS = Array.from({ length: HOURS_PER_DAY }, (_, hour) => String(hour).padStart(2, "0"));
 const MINUTES = Array.from({ length: MINUTES_PER_HOUR }, (_, minute) => String(minute).padStart(2, "0"));
-const DATE_TIME_FORMATTER = new Intl.DateTimeFormat("en-GB", { dateStyle: "short", timeStyle: "short" });
 
 function CalendarDayButton(props: DayButtonProps) {
   const { dayPickerProps } = useDayPicker();
@@ -125,7 +124,7 @@ export function DateTimeInput({ label, placeholder, testId, value, min, onChange
         testId={testId}
         className="w-full min-w-0 cursor-pointer pr-10"
         placeholder={placeholder}
-        value={selected ? DATE_TIME_FORMATTER.format(selected) : ""}
+        value={formatLocalDateTime(value)}
         readOnly
         autoComplete="off"
         aria-haspopup="dialog"

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import Image from "next/image";
 import { BadgeDollarSign, CalendarDays, KeyRound, Search, ShieldCheck, Clock, Star } from "lucide-react";
 import { Container } from "@/core/components/container.component";
@@ -6,6 +5,8 @@ import { Card } from "@/core/components/card.component";
 import { Badge } from "@/core/components/badge.component";
 import { FeaturedCarGrid } from "@/features/cars/featured-car-grid.component";
 import { CarSearchForm } from "@/features/cars/car-search-form.component";
+import { ChooseDatesButton } from "@/features/cars/choose-dates-button.component";
+import { HowItWorksButton } from "@/features/home/how-it-works-button.component";
 
 const VALUE_PROPS = [
   { icon: ShieldCheck, title: "Fully insured", description: "Every rental is covered end to end." },
@@ -71,13 +72,7 @@ export default function HomePage() {
             </p>
             <CarSearchForm className="px-10 py-[60px]" />
             <div className="flex gap-3">
-              <Link
-                href="#how-it-works"
-                data-testid="hero-how-it-works-link"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-button border border-white/40 px-6 text-base font-medium text-white transition-colors hover:bg-white/10"
-              >
-                How it works
-              </Link>
+              <HowItWorksButton />
             </div>
           </Container>
         </div>
@@ -97,9 +92,7 @@ export default function HomePage() {
         <Container className="flex flex-col gap-6">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-semibold text-foreground">Popular cars</h2>
-            <Link href="/cars" data-testid="featured-cars-view-all-link" className="text-sm font-medium text-brand hover:underline">
-              View all
-            </Link>
+            <ChooseDatesButton testId="featured-cars-choose-dates-button" className="text-sm font-medium text-brand hover:underline" />
           </div>
           <FeaturedCarGrid />
         </Container>
@@ -169,13 +162,10 @@ export default function HomePage() {
       <section className="bg-brand py-20 sm:py-28">
         <Container className="flex flex-col items-center gap-4 text-center">
           <h2 className="text-2xl font-semibold text-brand-foreground">Ready to hit the road?</h2>
-          <Link
-            href="/cars"
-            data-testid="cta-browse-cars-link"
+          <ChooseDatesButton
+            testId="cta-choose-dates-button"
             className="inline-flex h-12 items-center justify-center rounded-button bg-background px-6 text-base font-medium text-brand transition-colors hover:opacity-90"
-          >
-            View all cars
-          </Link>
+          />
         </Container>
       </section>
     </div>

@@ -6,9 +6,10 @@ import type { RentalPeriod } from "@/core/types/rental-period.type";
 interface CarGridProps {
   cars: Car[];
   rentalPeriod?: RentalPeriod;
+  variant?: "interactive" | "preview";
 }
 
-export function CarGrid({ cars, rentalPeriod }: CarGridProps) {
+export function CarGrid({ cars, rentalPeriod, variant }: CarGridProps) {
   if (cars.length === 0) {
     return (
       <EmptyState
@@ -24,7 +25,7 @@ export function CarGrid({ cars, rentalPeriod }: CarGridProps) {
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {cars.map((car) => (
-        <CarCard key={car._id} car={car} rentalPeriod={rentalPeriod} />
+        <CarCard key={car._id} car={car} rentalPeriod={rentalPeriod} variant={variant} />
       ))}
     </div>
   );

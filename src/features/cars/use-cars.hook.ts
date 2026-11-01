@@ -17,6 +17,7 @@ export function useCars(rentalPeriod?: RentalPeriod | null) {
   return useQuery({
     queryKey: rentalPeriod ? [...carsQueryKey, rentalPeriod] : carsQueryKey,
     queryFn: ({ signal }) => fetchCars(rentalPeriod, signal),
+    staleTime: 60_000,
     enabled: rentalPeriod !== null,
   });
 }

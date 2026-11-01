@@ -1,6 +1,12 @@
 import type { RentalPeriod } from "../types/rental-period.type";
 import { isValidDateRange } from "./validation.util";
 
+const LOCAL_DATE_TIME_FORMATTER = new Intl.DateTimeFormat("en-GB", { dateStyle: "short", timeStyle: "short" });
+
+export function formatLocalDateTime(value: string): string {
+  return value ? LOCAL_DATE_TIME_FORMATTER.format(new Date(value)) : "";
+}
+
 export function parseRentalPeriod(
   startDate: string | string[] | undefined,
   endDate: string | string[] | undefined,

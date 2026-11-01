@@ -11,12 +11,12 @@ import type { RentalPeriod } from "@/core/types/rental-period.type";
 interface CarCardProps {
   car: Car;
   rentalPeriod?: RentalPeriod;
+  variant?: "interactive" | "preview";
 }
 
-export function CarCard({ car, rentalPeriod }: CarCardProps) {
-  return (
-    <Link href={`/cars/${car._id}${rentalPeriod ? `?${new URLSearchParams({ ...rentalPeriod })}` : ""}`} data-testid={`car-card-${car._id}-link`} className="group block">
-      <Card padding="sm" className="flex h-full flex-col gap-4 transition-colors group-hover:border-brand">
+export function CarCard({ car, rentalPeriod, variant = "interactive" }: CarCardProps) {
+  const content = (
+      <Card padding="sm" className={`flex h-full flex-col gap-4${variant === "interactive" ? " transition-colors group-hover:border-brand" : ""}`}>
         <div className="relative flex h-40 items-center justify-center overflow-hidden rounded-card bg-border/40">
           {car.image ? (
             <Image src={car.image} alt={`${car.brand} ${car.model}`} fill className="object-cover" />
@@ -43,6 +43,13 @@ export function CarCard({ car, rentalPeriod }: CarCardProps) {
           </p>
         </div>
       </Card>
+  );
+
+  if (variant === "preview") return content;
+
+  return (
+    <Link href={`/cars/${car._id}${rentalPeriod ? `?${new URLSearchParams({ ...rentalPeriod })}` : ""}`} data-testid={`car-card-${car._id}-link`} className="group block">
+      {content}
     </Link>
   );
 }
