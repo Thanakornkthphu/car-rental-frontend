@@ -6,18 +6,24 @@ import { Select } from "@/core/components/select.component";
 import { Input } from "@/core/components/input.component";
 import { Button } from "@/core/components/button.component";
 import { Card } from "@/core/components/card.component";
+import type { RentalPeriod } from "@/core/types/rental-period.type";
 
 interface CarFiltersProps {
   filters: CarSearchParams;
+  rentalPeriod?: RentalPeriod;
 }
 
-export async function CarFilters({ filters }: CarFiltersProps) {
+export async function CarFilters({ filters, rentalPeriod }: CarFiltersProps) {
   const brands = await getCarBrands();
   const brandOptions = brands.map((brand) => ({ label: brand, value: brand }));
 
   return (
     <Card padding="md">
       <form method="get" data-testid="car-filters-form" className="flex flex-col gap-4">
+        {rentalPeriod && <>
+          <input type="hidden" name="startDate" value={rentalPeriod.startDate} data-testid="car-filter-start-date-input" />
+          <input type="hidden" name="endDate" value={rentalPeriod.endDate} data-testid="car-filter-end-date-input" />
+        </>}
         <Select
           label="Brand"
           name="brand"
@@ -73,7 +79,7 @@ export async function CarFilters({ filters }: CarFiltersProps) {
             Apply Filters
           </Button>
           <Link
-            href="/cars"
+            href={rentalPeriod ? `/cars?${new URLSearchParams({ ...rentalPeriod })}` : "/cars"}
             data-testid="car-filter-clear-link"
             className="flex h-10 items-center justify-center rounded-button border border-border px-4 text-sm font-medium text-foreground hover:bg-background"
           >

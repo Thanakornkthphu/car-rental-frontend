@@ -1,18 +1,21 @@
 import { cn } from "@/core/utils/cn.util";
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  ref?: React.Ref<HTMLInputElement>;
   label: string;
+  labelAs?: "label" | "span";
   error?: string;
   testId: string;
 }
 
-export function Input({ label, error, testId, id, className, ...rest }: InputProps) {
+export function Input({ label, labelAs = "label", error, testId, id, className, ...rest }: InputProps) {
   const inputId = id ?? testId;
+  const LabelTag = labelAs;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={inputId} className="text-sm font-medium text-foreground">
+      <LabelTag id={`${inputId}-label`} htmlFor={labelAs === "label" ? inputId : undefined} className="text-sm font-medium text-foreground">
         {label}
-      </label>
+      </LabelTag>
       <input
         id={inputId}
         data-testid={testId}
@@ -22,6 +25,7 @@ export function Input({ label, error, testId, id, className, ...rest }: InputPro
           className
         )}
         aria-invalid={Boolean(error)}
+        aria-labelledby={labelAs === "span" ? `${inputId}-label` : undefined}
         {...rest}
       />
       {error && (

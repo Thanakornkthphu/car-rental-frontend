@@ -11,7 +11,8 @@ export interface ApiCar {
   seats?: number;
   transmission?: Car["transmission"];
   fuelType?: Car["fuelType"];
-  image?: string;
+  image?: string | null;
+  images?: string[] | null;
   status?: "available" | "coming_soon";
   createdAt?: string;
   updatedAt?: string;
@@ -30,10 +31,15 @@ export function toCar(car: ApiCar): Car {
     transmission: car.transmission ?? "auto",
     fuelType: car.fuelType ?? "petrol",
     image: car.image ?? null,
+    images: car.images ?? [],
     available: car.status !== "coming_soon",
     createdAt: car.createdAt ?? "",
     updatedAt: car.updatedAt ?? "",
   };
+}
+
+export function getCarImages({ image, images }: Pick<Car, "image" | "images">): string[] {
+  return [...new Set([image, ...images].filter((url): url is string => typeof url === "string" && url.trim() !== ""))];
 }
 
 export function filterCars(cars: Car[], filters: CarSearchParams): Car[] {

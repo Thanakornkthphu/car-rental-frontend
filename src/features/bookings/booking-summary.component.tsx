@@ -1,7 +1,7 @@
 import { CarFront } from "lucide-react";
 import type { Car } from "@/core/types/car.type";
 import { Card } from "@/core/components/card.component";
-import { countRentalDays, formatCurrencyTHB, formatDate } from "@/core/utils/format.util";
+import { countRentalDays, formatCurrencyTHB, formatDateTime } from "@/core/utils/format.util";
 
 interface BookingSummaryProps {
   car: Car;
@@ -29,11 +29,11 @@ export function BookingSummary({ car, startDate, endDate, totalPrice }: BookingS
       <dl className="flex flex-col gap-2 border-t border-border pt-4 text-sm">
         <div className="flex justify-between">
           <dt className="text-muted-foreground">Pick-up</dt>
-          <dd className="text-foreground">{formatDate(startDate)}</dd>
+          <dd className="text-foreground">{formatDateTime(startDate)} (TH)</dd>
         </div>
         <div className="flex justify-between">
           <dt className="text-muted-foreground">Return</dt>
-          <dd className="text-foreground">{formatDate(endDate)}</dd>
+          <dd className="text-foreground">{formatDateTime(endDate)} (TH)</dd>
         </div>
         <div className="flex justify-between">
           <dt className="text-muted-foreground">

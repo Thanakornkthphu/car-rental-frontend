@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { LogOut, Shield } from "lucide-react";
 import type { User } from "@/core/types/user.type";
 import { Container } from "@/core/components/container.component";
@@ -48,7 +49,15 @@ export function Navbar({ user, onLogout }: NavbarProps) {
   return (
     <header className="sticky top-0 z-10 border-b border-border bg-background/95 backdrop-blur">
       <Container size="wide" className="relative flex h-16 items-center justify-between min-[1410px]:!px-0">
-        <Link href="/" data-testid="nav-home-link" className="text-lg font-semibold text-foreground">
+        <Link href="/" data-testid="nav-home-link" className="flex shrink-0 items-center gap-1 text-lg font-semibold text-foreground">
+          <Image
+            src="/images/brand/prompt-drive-icon.png"
+            alt=""
+            width={70}
+            height={70}
+            className="h-auto w-8 shrink-0 sm:w-10"
+            unoptimized
+          />
           Prompt Drive
         </Link>
         <nav className="hidden items-center gap-6 sm:flex">
@@ -64,7 +73,7 @@ export function Navbar({ user, onLogout }: NavbarProps) {
               </Button>
             </form>
           ) : (
-            <Link href="/login" data-testid="nav-login-signup-link" className={buttonVariants("primary", "sm")}>
+            <Link href="/login" data-testid="nav-login-signup-link" className={buttonVariants("primary", "sm", "h-9")}>
               Login / Sign up
             </Link>
           )}

@@ -18,10 +18,17 @@ export function formatDate(iso: string): string {
   return DATE_FORMATTER.format(new Date(iso));
 }
 
+export function formatDateTime(iso: string): string {
+  return new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Bangkok" }).format(new Date(iso));
+}
+
 export function countRentalDays(startDate: string, endDate: string): number {
   const msPerDay = 1000 * 60 * 60 * 24;
-  const days = Math.round((new Date(endDate).getTime() - new Date(startDate).getTime()) / msPerDay);
-  return Math.max(days, 1);
+  const gracePeriodMs = 3 * 60 * 60 * 1000;
+  const durationMs = new Date(endDate).getTime() - new Date(startDate).getTime();
+  const fullDays = Math.floor(durationMs / msPerDay);
+  const extraDay = durationMs % msPerDay > gracePeriodMs ? 1 : 0;
+  return Math.max(1, fullDays + extraDay);
 }
 
 export function calculateTotalPrice(pricePerDay: number, startDate: string, endDate: string): number {

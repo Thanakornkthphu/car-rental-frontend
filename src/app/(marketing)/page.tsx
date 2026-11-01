@@ -2,10 +2,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { BadgeDollarSign, CalendarDays, KeyRound, Search, ShieldCheck, Clock, Star } from "lucide-react";
 import { Container } from "@/core/components/container.component";
-import { buttonVariants } from "@/core/components/button.component";
 import { Card } from "@/core/components/card.component";
 import { Badge } from "@/core/components/badge.component";
 import { FeaturedCarGrid } from "@/features/cars/featured-car-grid.component";
+import { CarSearchForm } from "@/features/cars/car-search-form.component";
 
 const VALUE_PROPS = [
   { icon: ShieldCheck, title: "Fully insured", description: "Every rental is covered end to end." },
@@ -14,8 +14,8 @@ const VALUE_PROPS = [
 ];
 
 const HOW_IT_WORKS = [
-  { icon: Search, title: "Browse & filter", description: "Find the right car for your trip." },
-  { icon: CalendarDays, title: "Pick your dates", description: "Choose a pick-up and return date." },
+  { icon: CalendarDays, title: "Pick your dates", description: "Choose your pick-up and return date and time." },
+  { icon: Search, title: "Find your car", description: "Choose from cars available for your trip." },
   { icon: KeyRound, title: "Confirm & drive", description: "Pay securely and hit the road." },
 ];
 
@@ -52,7 +52,7 @@ export default function HomePage() {
   return (
     <div className="flex flex-col">
       <section className="pb-16 sm:pb-24">
-        <div className="relative mx-auto w-full max-w-wide overflow-hidden">
+        <div className="relative w-full overflow-hidden">
           <Image
             src="/images/banners/home-banner.png"
             alt=""
@@ -69,10 +69,8 @@ export default function HomePage() {
             <p className="max-w-xl text-white/80">
               Compare prices, specs, and availability across our fleet — then book in minutes.
             </p>
+            <CarSearchForm className="px-10 py-[60px]" />
             <div className="flex gap-3">
-              <Link href="/cars" data-testid="hero-browse-cars-link" className={buttonVariants("primary", "lg")}>
-                View all cars
-              </Link>
               <Link
                 href="#how-it-works"
                 data-testid="hero-how-it-works-link"

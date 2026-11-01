@@ -14,6 +14,7 @@ export interface Car {
   transmission: Transmission;
   fuelType: FuelType;
   image: string | null;
+  images: string[];
   available: boolean;
   createdAt: string;
   updatedAt: string;

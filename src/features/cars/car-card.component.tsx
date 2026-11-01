@@ -6,14 +6,16 @@ import { Card } from "@/core/components/card.component";
 import { Badge } from "@/core/components/badge.component";
 import { CarSpecs } from "@/features/cars/car-specs.component";
 import { formatCurrencyTHB } from "@/core/utils/format.util";
+import type { RentalPeriod } from "@/core/types/rental-period.type";
 
 interface CarCardProps {
   car: Car;
+  rentalPeriod?: RentalPeriod;
 }
 
-export function CarCard({ car }: CarCardProps) {
+export function CarCard({ car, rentalPeriod }: CarCardProps) {
   return (
-    <Link href={`/cars/${car._id}`} data-testid={`car-card-${car._id}-link`} className="group block">
+    <Link href={`/cars/${car._id}${rentalPeriod ? `?${new URLSearchParams({ ...rentalPeriod })}` : ""}`} data-testid={`car-card-${car._id}-link`} className="group block">
       <Card padding="sm" className="flex h-full flex-col gap-4 transition-colors group-hover:border-brand">
         <div className="relative flex h-40 items-center justify-center overflow-hidden rounded-card bg-border/40">
           {car.image ? (
@@ -34,7 +36,7 @@ export function CarCard({ car }: CarCardProps) {
             </h3>
             <p className="text-sm text-muted-foreground">{car.year}</p>
           </div>
-          <CarSpecs car={car} />
+          <CarSpecs car={car} showColor />
           <p className="mt-auto text-lg font-semibold text-foreground">
             {formatCurrencyTHB(car.pricePerDay)}
             <span className="text-sm font-normal text-muted-foreground"> / day</span>
