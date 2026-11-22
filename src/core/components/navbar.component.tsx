@@ -1,11 +1,12 @@
 import Link from "next/link";
 import Image from "next/image";
-import { LogOut, Shield } from "lucide-react";
+import { Shield } from "lucide-react";
 import type { User } from "@/core/types/user.type";
 import { Container } from "@/core/components/container.component";
 import { ThemeToggle } from "@/core/components/theme-toggle.component";
 import { MobileNavToggle } from "@/core/components/mobile-nav-toggle.component";
-import { Button, buttonVariants } from "@/core/components/button.component";
+import { buttonVariants } from "@/core/components/button.component";
+import { UserMenu } from "@/core/components/user-menu.component";
 
 interface NavbarProps {
   user: User | null;
@@ -25,9 +26,6 @@ function NavLinks({ user, idPrefix }: { user: User | null; idPrefix: string }) {
         <>
           <Link href="/bookings" data-testid={`${idPrefix}-bookings-link`} className="text-sm font-medium text-foreground hover:text-brand">
             My Bookings
-          </Link>
-          <Link href="/profile" data-testid={`${idPrefix}-profile-link`} className="text-sm font-medium text-foreground hover:text-brand">
-            Profile
           </Link>
           {user.isAdmin && (
             <Link
@@ -66,12 +64,7 @@ export function Navbar({ user, onLogout }: NavbarProps) {
         <div className="flex items-center gap-2">
           <ThemeToggle />
           {user ? (
-            <form action={onLogout} data-testid="nav-logout-form">
-              <Button testId="nav-logout-button" variant="ghost" size="sm" type="submit">
-                <LogOut className="size-4" aria-hidden="true" />
-                Logout
-              </Button>
-            </form>
+            <UserMenu user={user} onLogoutAction={onLogout} />
           ) : (
             <Link href="/login" data-testid="nav-login-signup-link" className={buttonVariants("primary", "sm", "h-9")}>
               Login / Sign up

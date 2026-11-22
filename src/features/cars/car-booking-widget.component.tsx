@@ -47,7 +47,7 @@ export function CarBookingWidget({ car, isAuthenticated, rentalPeriod }: CarBook
   }
 
   return (
-    <Card padding="md" className="flex flex-col gap-4">
+    <Card padding="md" className="flex flex-col gap-4 bg-white! dark:bg-surface!">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-lg font-semibold text-foreground">Details</h2>
         <Button

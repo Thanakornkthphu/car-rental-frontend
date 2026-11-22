@@ -1,0 +1,34 @@
+.panel {
+  display: none;
+  position: fixed;
+  inset: auto;
+  z-index: 30;
+  width: 18rem;
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - 5rem);
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.12);
+}
+
+.panel:is(:popover-open, [data-fallback-open]) {
+  display: block;
+}
+
+.panel[data-fallback-open] {
+  position-area: none;
+  margin: 0;
+}
+
+@supports (position-area: block-end) {
+  .panel {
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-inline, flip-block;
+    margin-block-start: 0.5rem;
+  }
+}

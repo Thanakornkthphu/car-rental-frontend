@@ -7,6 +7,7 @@ interface ApiUser {
   id?: string;
   name: string;
   email: string;
+  avatarUrl?: string | null;
   role: "admin" | "user";
   createdAt?: string;
 }
@@ -21,6 +22,7 @@ function toUser(user: ApiUser): User {
     _id: user._id ?? user.id ?? "",
     name: user.name,
     email: user.email,
+    avatarUrl: user.avatarUrl ?? null,
     isAdmin: user.role === "admin",
     createdAt: user.createdAt ?? "",
   };
