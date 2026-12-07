@@ -1,0 +1,17 @@
+$kind: http-request
+name: Available cars before booking
+order: 2000
+method: GET
+url: '{{baseUrl}}/cars?startDate={{startDate}}&endDate={{endDate}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', () => pm.response.to.have.status(200));
+      pm.test('Requested car is available', () => pm.expect(pm.response.json().some(car => car._id === '202612060000000000000200')).to.equal(true));
+      pm.test('Coming soon cars are excluded', () => pm.response.json().forEach(car => pm.expect(car.status).not.to.equal('coming_soon')));
+    language: text/javascript
+auth:
+  type: noauth
+queryParams:
+  startDate: '{{startDate}}'
+  endDate: '{{endDate}}'

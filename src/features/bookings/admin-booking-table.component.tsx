@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { carsQueryKey } from "@/core/constants/query-key.constant";
 import { Trash2 } from "lucide-react";
 import type { Booking, BookingStatus } from "@/core/types/booking.type";
 import type { Car } from "@/core/types/car.type";
@@ -14,7 +16,7 @@ import { ConfirmDialog } from "@/core/components/confirm-dialog.component";
 import { EmptyState } from "@/core/components/empty-state.component";
 
 const STATUS_OPTIONS = [
-  { label: "Pending", value: "pending" },
+  { label: "Pending", value: "pending", disabled: true },
   { label: "Confirmed", value: "confirmed" },
   { label: "Completed", value: "completed" },
   { label: "Cancelled", value: "cancelled" },
@@ -32,21 +34,36 @@ interface AdminBookingTableProps {
 
 export function AdminBookingTable({ rows }: AdminBookingTableProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [deleteTarget, setDeleteTarget] = useState<Booking | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [updating, setUpdating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function handleStatusChange(bookingId: string, status: BookingStatus) {
-    await updateBookingStatusAction(bookingId, status);
+    setUpdating(true);
+    setError(null);
+    try {
+    const result = await updateBookingStatusAction(bookingId, status);
+    if (!result.success) { setError(result.error); return; }
+    void queryClient.invalidateQueries({ queryKey: carsQueryKey });
     router.refresh();
+    } catch { setError("Unable to update this booking. Please try again."); }
+    finally { setUpdating(false); }
   }
 
   async function handleDelete() {
     if (!deleteTarget) return;
     setDeleting(true);
-    await deleteBookingAction(deleteTarget._id);
-    setDeleting(false);
+    setError(null);
+    try {
+    const result = await deleteBookingAction(deleteTarget._id);
+    if (!result.success) { setError(result.error); return; }
     setDeleteTarget(null);
+    void queryClient.invalidateQueries({ queryKey: carsQueryKey });
     router.refresh();
+    } catch { setError("Unable to cancel this booking. Please try again."); }
+    finally { setDeleting(false); }
   }
 
   if (rows.length === 0) {
@@ -55,6 +72,7 @@ export function AdminBookingTable({ rows }: AdminBookingTableProps) {
 
   return (
     <div className="overflow-x-auto rounded-card border border-border">
+      {error && <p role="alert" className="p-3 text-sm text-red-600">{error}</p>}
       <table className="w-full min-w-[820px] text-left text-sm" data-testid="admin-bookings-table">
         <thead className="border-b border-border bg-surface text-muted-foreground">
           <tr>
@@ -86,7 +104,8 @@ export function AdminBookingTable({ rows }: AdminBookingTableProps) {
                   hideLabel
                   testId={`admin-booking-${booking._id}-status-select`}
                   options={STATUS_OPTIONS}
-                  defaultValue={booking.status}
+                  value={booking.status}
+                  disabled={updating || deleting || booking.status === "cancelled" || booking.status === "completed"}
                   onChange={(event) => handleStatusChange(booking._id, event.target.value as BookingStatus)}
                   className="h-9"
                 />
@@ -94,8 +113,10 @@ export function AdminBookingTable({ rows }: AdminBookingTableProps) {
               <td className="p-3">
                 <Button
                   testId={`admin-booking-${booking._id}-delete-button`}
+                  aria-label={`Cancel booking ${booking._id}`}
                   variant="ghost"
                   size="sm"
+                  disabled={booking.status === "cancelled" || booking.status === "completed"}
                   onClick={() => setDeleteTarget(booking)}
                 >
                   <Trash2 className="size-4 text-red-500" aria-hidden="true" />
@@ -110,9 +131,9 @@ export function AdminBookingTable({ rows }: AdminBookingTableProps) {
         open={deleteTarget !== null}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
-        title="Delete booking"
-        message="Delete this booking permanently? This cannot be undone."
-        confirmLabel="Delete"
+        title="Cancel booking"
+        message="Cancel this booking? This cannot be undone."
+        confirmLabel="Cancel booking"
         destructive
         loading={deleting}
         testId="delete-booking-confirm-dialog"

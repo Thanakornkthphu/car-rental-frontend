@@ -1,0 +1,17 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/user/profile/me"
+method: PATCH
+headers:
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "string",
+      "email": "fWRwNB7FxcI5Jtz@xrPWVZSnNkCYmZWHthiFd.mc"
+    }
+settings: {}
+examples: ./.resources/Update the authenticated user's name and email.resources/examples
+order: 1000

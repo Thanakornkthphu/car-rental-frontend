@@ -9,6 +9,13 @@ interface ApiErrorBody {
   message?: string | string[];
 }
 
+export class ApiError extends Error {
+  constructor(message: string, public readonly status?: number) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
 export async function apiFetch<T>(path: string, config: AxiosRequestConfig = {}): Promise<T> {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL;
   if (!baseUrl) throw new Error("NEXT_PUBLIC_API_URL is not configured.");
@@ -21,12 +28,16 @@ export async function apiFetch<T>(path: string, config: AxiosRequestConfig = {})
       headers: { ...config.headers, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     });
     if (process.env.NODE_ENV === "development") {
-      console.log("API response", { path, status, data });
+      console.info("API response", { path, status });
     }
     return data;
   } catch (error) {
     if (!axios.isAxiosError<ApiErrorBody>(error)) throw error;
     const message = error.response?.data?.message;
-    throw new Error(Array.isArray(message) ? message.join(", ") : message || "Request failed.");
+    throw new ApiError(
+      error.code === "ECONNABORTED" ? "The request took too long. Please try again." :
+        Array.isArray(message) ? message.join(", ") : message || "Unable to reach the service. Please try again.",
+      error.response?.status,
+    );
   }
 }

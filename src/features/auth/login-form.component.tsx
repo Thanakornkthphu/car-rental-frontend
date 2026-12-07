@@ -21,14 +21,17 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
     event.preventDefault();
     setSubmitting(true);
     setError(null);
+    try {
     const result = await loginAction(form);
-    setSubmitting(false);
     if (!result.success) {
       setError(result.error);
       return;
     }
     router.push(redirectTo);
     router.refresh();
+    } catch {
+      setError("Unable to log in. Check your connection and try again.");
+    } finally { setSubmitting(false); }
   }
 
   return (

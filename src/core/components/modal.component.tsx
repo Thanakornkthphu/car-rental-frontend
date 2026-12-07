@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
+import { setupDialogLightDismiss } from "@/core/utils/dialog.util";
 
 interface ModalProps {
   open: boolean;
@@ -21,16 +22,23 @@ export function Modal({ open, onClose, title, children, testId }: ModalProps) {
     if (!open && dialog.open) dialog.close();
   }, [open]);
 
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (dialog) return setupDialogLightDismiss(dialog);
+  }, []);
+
   return (
     <dialog
       ref={dialogRef}
+      id={testId}
       data-testid={testId}
-      onClose={onClose}
-      onCancel={onClose}
-      className="w-full max-w-md rounded-card border border-border bg-background p-0 text-foreground backdrop:bg-black/50"
+      aria-labelledby={`${testId}-title`}
+      closedby="any"
+      onClose={() => { if (open) onClose(); }}
+      className="m-auto w-full max-w-md overscroll-contain rounded-card border border-border bg-background p-0 text-foreground backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-black/50"
     >
       <div className="flex items-center justify-between border-b border-border p-4">
-        <h2 className="text-base font-semibold">{title}</h2>
+        <h2 id={`${testId}-title`} className="text-base font-semibold">{title}</h2>
         <button
           type="button"
           data-testid={`${testId}-close-button`}

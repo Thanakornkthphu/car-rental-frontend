@@ -8,6 +8,14 @@ const DATE_FORMATTER = new Intl.DateTimeFormat("en-GB", {
   day: "2-digit",
   month: "short",
   year: "numeric",
+  timeZone: "Asia/Bangkok",
+});
+
+const TIME_FORMATTER = new Intl.DateTimeFormat("en-GB", {
+  hour: "numeric",
+  minute: "2-digit",
+  hourCycle: "h12",
+  timeZone: "Asia/Bangkok",
 });
 
 export function formatCurrencyTHB(amount: number): string {
@@ -16,6 +24,10 @@ export function formatCurrencyTHB(amount: number): string {
 
 export function formatDate(iso: string): string {
   return DATE_FORMATTER.format(new Date(iso));
+}
+
+export function formatTime(iso: string): string {
+  return TIME_FORMATTER.format(new Date(iso)).replace(/\s/g, "");
 }
 
 export function formatDateTime(iso: string): string {

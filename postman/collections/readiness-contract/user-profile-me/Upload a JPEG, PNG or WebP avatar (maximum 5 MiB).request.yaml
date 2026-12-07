@@ -1,0 +1,17 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/user/profile/me/avatar"
+method: POST
+headers:
+  Content-Type: multipart/form-data
+  Accept: application/json
+body:
+  type: formdata
+  content:
+    - type: file
+      key: file
+      src: ""
+      description: "(Required) "
+settings: {}
+examples: ./.resources/Upload a JPEG, PNG or WebP avatar (maximum 5 MiB).resources/examples
+order: 2000

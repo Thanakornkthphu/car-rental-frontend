@@ -42,5 +42,6 @@ export interface CarFormInput {
   transmission: Transmission;
   fuelType: FuelType;
   image?: string | null;
+  images: string[];
   available: boolean;
 }

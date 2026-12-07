@@ -1,9 +1,10 @@
-import { apiFetch } from "@/core/services/api.service";
+import { ApiError, apiFetch } from "@/core/services/api.service";
 import type { Car, CarFormInput, CarSearchParams } from "@/core/types/car.type";
 import { filterCars, type ApiCar, toCar } from "@/features/cars/car.util";
 
 function toApiInput(input: CarFormInput) {
-  return { ...input, status: input.available ? "available" : "coming_soon" };
+  const { available, ...details } = input;
+  return { ...details, status: available ? "available" : "coming_soon" };
 }
 
 export async function getCars(filters: CarSearchParams = {}): Promise<Car[]> {
@@ -13,13 +14,10 @@ export async function getCars(filters: CarSearchParams = {}): Promise<Car[]> {
 export async function getCarById(id: string): Promise<Car | null> {
   try {
     return toCar(await apiFetch<ApiCar>(`/cars/${id}`));
-  } catch {
-    return null;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
   }
-}
-
-export async function getCarBrands(): Promise<string[]> {
-  return [...new Set((await getCars()).map((car) => car.brand))].sort();
 }
 
 export async function createCar(input: CarFormInput): Promise<Car> {

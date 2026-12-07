@@ -1,0 +1,19 @@
+$kind: http-request
+name: A second booking is not a payment retry
+order: 6000
+method: POST
+url: '{{baseUrl}}/booking'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 400', () => pm.response.to.have.status(400));
+      pm.test('Overlap blocks duplicate booking', () => pm.expect(pm.response.json().message).to.include('already booked'));
+    language: text/javascript
+body:
+  type: json
+  content: |-
+    {
+      "car": "202612060000000000000200",
+      "startDate": "{{startDate}}",
+      "endDate": "{{endDate}}"
+    }

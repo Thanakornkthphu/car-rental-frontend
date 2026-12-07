@@ -8,7 +8,7 @@ import { createBooking, deleteBooking, getBookingById, updateBookingStatus } fro
 import { recordPayment } from "@/features/bookings/payment.service";
 import { getCurrentUser } from "@/features/auth/auth.service";
 
-type ActionResult<T = undefined> = { success: true; data: T } | { success: false; error: string };
+type ActionResult<T = undefined> = { success: true; data: T } | { success: false; error: string; bookingId?: string };
 
 function revalidateBookingPaths() {
   revalidatePath("/bookings");
@@ -16,6 +16,7 @@ function revalidateBookingPaths() {
 }
 
 interface CreateBookingParams {
+  bookingId?: string;
   carId: string;
   startDate: string;
   endDate: string;
@@ -27,6 +28,8 @@ interface CreateBookingParams {
 }
 
 export async function createBookingAction(params: CreateBookingParams): Promise<ActionResult<{ bookingId: string }>> {
+  let bookingId = params.bookingId;
+  try {
   const user = await getCurrentUser();
   if (!user) return { success: false, error: "Please log in to book a car." };
 
@@ -34,23 +37,29 @@ export async function createBookingAction(params: CreateBookingParams): Promise<
     return { success: false, error: "Please choose a valid date range." };
   }
 
-  const car = await getCarById(params.carId);
-  if (!car || !car.available) return { success: false, error: "This car is no longer available." };
-
   const rawCardNumber = params.cardNumber.replace(/\s/g, "");
   if (rawCardNumber.length !== 16 || params.cvv.length < 3 || !params.cardHolder.trim()) {
     return { success: false, error: "Please check your payment details." };
   }
 
-  try {
-    const booking = await createBooking({
+    if (bookingId) {
+      const booking = await getBookingById(bookingId);
+      if (!booking || booking.userId !== user._id) return { success: false, error: "Booking not found." };
+      if (booking.status === "confirmed") return { success: true, data: { bookingId } };
+      if (booking.status !== "pending") return { success: false, error: "This booking is closed. Please search for a car again.", bookingId };
+    } else {
+      const car = await getCarById(params.carId);
+      if (!car || !car.available) return { success: false, error: "This car is no longer available." };
+      const booking = await createBooking({
       car: params.carId,
       startDate: params.startDate,
       endDate: params.endDate,
-    });
+      });
+      bookingId = booking._id;
+    }
     const payment = await recordPayment(
       {
-        bookingId: booking._id,
+        bookingId,
         cardNumber: rawCardNumber,
         cardHolder: params.cardHolder,
         expiryMonth: params.expiryMonth,
@@ -58,12 +67,13 @@ export async function createBookingAction(params: CreateBookingParams): Promise<
         cvv: params.cvv,
       }
     );
-    if (payment.status === "failed") return { success: false, error: "Payment was declined." };
-
     revalidateBookingPaths();
-    return { success: true, data: { bookingId: booking._id } };
+    if (payment.status === "failed") return { success: false, error: "Payment was declined. Retry this booking or cancel it from My Bookings.", bookingId };
+
+    return { success: true, data: { bookingId } };
   } catch (error) {
-    return { success: false, error: error instanceof Error ? error.message : "Unable to create booking." };
+    revalidateBookingPaths();
+    return { success: false, error: error instanceof Error ? error.message : "Unable to complete payment. Check My Bookings before trying again.", bookingId };
   }
 }
 

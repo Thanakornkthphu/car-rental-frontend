@@ -1,4 +1,4 @@
-import { apiFetch } from "@/core/services/api.service";
+import { ApiError, apiFetch } from "@/core/services/api.service";
 import type { CreatePaymentInput, Payment } from "@/core/types/booking.type";
 
 interface ApiPayment {
@@ -37,7 +37,8 @@ export async function recordPayment(input: CreatePaymentInput): Promise<Payment>
 export async function getPaymentByBooking(bookingId: string): Promise<Payment | null> {
   try {
     return toPayment(await apiFetch<ApiPayment>(`/payment/${bookingId}`));
-  } catch {
-    return null;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
   }
 }

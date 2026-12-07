@@ -1,0 +1,11 @@
+$kind: http-request
+name: Failed payment keeps its original booking
+order: 5000
+method: GET
+url: '{{baseUrl}}/booking/{{bookingId}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', () => pm.response.to.have.status(200));
+      pm.test('Booking can be resumed', () => pm.expect(pm.response.json().status).to.equal('pending'));
+    language: text/javascript

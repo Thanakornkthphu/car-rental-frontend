@@ -1,0 +1,14 @@
+$kind: http-request
+name: Other users cannot view this booking
+order: 11000
+method: GET
+url: '{{baseUrl}}/booking/{{bookingId}}'
+scripts:
+  - type: afterResponse
+    code: pm.test('HTTP 403', () => pm.response.to.have.status(403));
+    language: text/javascript
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{otherToken}}'

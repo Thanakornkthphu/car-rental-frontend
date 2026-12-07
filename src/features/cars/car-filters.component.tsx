@@ -1,7 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import type { CarSearchParams } from "@/core/types/car.type";
 import { CAR_SORT_OPTIONS, FUEL_TYPE_OPTIONS, TRANSMISSION_OPTIONS } from "@/features/cars/car.constant";
-import { getCarBrands } from "@/features/cars/car.service";
+import { useCars } from "@/features/cars/use-cars.hook";
 import { Select } from "@/core/components/select.component";
 import { Input } from "@/core/components/input.component";
 import { Button } from "@/core/components/button.component";
@@ -13,13 +15,14 @@ interface CarFiltersProps {
   rentalPeriod?: RentalPeriod;
 }
 
-export async function CarFilters({ filters, rentalPeriod }: CarFiltersProps) {
-  const brands = await getCarBrands();
+export function CarFilters({ filters, rentalPeriod }: CarFiltersProps) {
+  const { data } = useCars(rentalPeriod);
+  const brands = [...new Set([...(data ?? []).map(car => car.brand), ...(filters.brand ? [filters.brand] : [])])].sort();
   const brandOptions = brands.map((brand) => ({ label: brand, value: brand }));
 
   return (
     <Card padding="md">
-      <form method="get" data-testid="car-filters-form" className="flex flex-col gap-4">
+      <form key={JSON.stringify([filters, rentalPeriod])} method="get" data-testid="car-filters-form" className="flex flex-col gap-4">
         {rentalPeriod && <>
           <input type="hidden" name="startDate" value={rentalPeriod.startDate} data-testid="car-filter-start-date-input" />
           <input type="hidden" name="endDate" value={rentalPeriod.endDate} data-testid="car-filter-end-date-input" />

@@ -1,0 +1,14 @@
+$kind: http-request
+name: Other users cannot cancel this booking
+order: 12000
+method: DELETE
+url: '{{baseUrl}}/booking/{{bookingId}}'
+scripts:
+  - type: afterResponse
+    code: pm.test('HTTP 403', () => pm.response.to.have.status(403));
+    language: text/javascript
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{otherToken}}'

@@ -19,13 +19,14 @@ export function Select({ label, options, testId, id, className, placeholder, hid
   const selectId = id ?? testId;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={selectId} className={cn("text-sm font-medium text-foreground", hideLabel && "sr-only")}>
+      <span id={`${selectId}-label`} className={cn("text-sm font-medium text-foreground", hideLabel && "sr-only")}>
         {label}
-      </label>
+      </span>
       <div className="relative">
         <select
           id={selectId}
           data-testid={testId}
+          aria-labelledby={`${selectId}-label`}
           className={cn(
             "h-10 w-full appearance-none rounded-card border border-border bg-background px-3 pr-9 text-sm text-foreground outline-none focus:border-brand dark:bg-surface",
             className

@@ -1,4 +1,4 @@
-import { apiFetch } from "@/core/services/api.service";
+import { ApiError, apiFetch } from "@/core/services/api.service";
 import type { Booking, BookingSearchParams, BookingStatus, CreateBookingInput } from "@/core/types/booking.type";
 import type { Paginated } from "@/core/types/pagination.type";
 
@@ -54,11 +54,24 @@ export async function getBookings(filters: BookingSearchParams & { userId?: stri
   };
 }
 
+export async function getAllBookings(filters: Omit<BookingSearchParams, "page" | "limit"> & { userId?: string } = {}): Promise<Booking[]> {
+  // shortcut: Load all pages for search until the backend supports a paginated search query.
+  const SEARCH_BATCH_SIZE = 100;
+  const firstPage = await getBookings({ ...filters, page: 1, limit: SEARCH_BATCH_SIZE });
+  const bookings = [...firstPage.data];
+  for (let page = 2; page <= firstPage.totalPages; page++) {
+    const result = await getBookings({ ...filters, page, limit: SEARCH_BATCH_SIZE });
+    bookings.push(...result.data);
+  }
+  return bookings;
+}
+
 export async function getBookingById(id: string): Promise<Booking | null> {
   try {
     return toBooking(await apiFetch<ApiBooking>(`/booking/${id}`));
-  } catch {
-    return null;
+  } catch (error) {
+    if (error instanceof ApiError && [401, 403, 404].includes(error.status ?? 0)) return null;
+    throw error;
   }
 }
 

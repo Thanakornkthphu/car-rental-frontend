@@ -87,11 +87,11 @@ export function CarBookingWidget({ car, isAuthenticated, rentalPeriod }: CarBook
         <dl id="car-booking-dates" className="flex flex-col gap-4 text-sm">
           <div className="flex flex-col gap-1 border-b border-border pb-4">
             <dt className="text-muted-foreground">Pick-up date</dt>
-            <dd className="font-medium text-foreground tabular-nums">{formatLocalDateTime(startDate) || "ยังไม่ได้เลือกวันที่"}</dd>
+            <dd className="font-medium text-foreground tabular-nums">{formatLocalDateTime(startDate) || <span className="text-red-600 dark:text-red-400">No date selected</span>}</dd>
           </div>
           <div className="flex flex-col gap-1">
             <dt className="text-muted-foreground">Return date</dt>
-            <dd className="font-medium text-foreground tabular-nums">{formatLocalDateTime(endDate) || "ยังไม่ได้เลือกวันที่"}</dd>
+            <dd className="font-medium text-foreground tabular-nums">{formatLocalDateTime(endDate) || <span className="text-red-600 dark:text-red-400">No date selected</span>}</dd>
           </div>
         </dl>
       )}

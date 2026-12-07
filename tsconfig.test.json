@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "noEmit": false,
+    "incremental": false,
+    "rootDir": "src",
+    "outDir": ".test-build"
+  },
+  "include": ["src/core/utils/*.test.ts", "src/features/auth/*.test.ts", "src/features/bookings/*.test.ts", "src/features/cars/*.test.ts"],
+  "exclude": ["node_modules"]
+}

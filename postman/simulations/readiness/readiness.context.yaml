@@ -1,0 +1,16 @@
+purpose:
+  stands_in_for: Car rental backend GET /cars and GET /cars/:id
+  unblocks: Test the real browser Axios client and Next proxy under timeouts and HTTP failures
+assumptions:
+  - id: provider-failure-shapes
+    status: unknown
+    claim: An unavailable deployed backend may return JSON 503, HTML 502, or delay beyond the client timeout.
+    reason: These are controlled failure models; they do not establish Render's precise response or cold-start duration.
+    verification: The mock models these cases. Six browser checks passed on 2026-12-06 against real Axios and Next proxy requests, including offline recovery, manual retry and timeout exhaustion. On 2026-12-07 the six checks passed again against production Next servers; the simulation recorded 31 request events and the hanging-upstream case ended after approximately 61 seconds with a retry control. These results establish caller recovery, not provider fidelity. Published mock search was skipped because the Postman CLI is signed out.
+    source: postman/mocks/readiness-api/default.js; src/app/api/[...path]/route.ts; docs/full-test-2026-12-07.md
+    updated_at: '2026-12-07'
+fingerprints:
+  - id: readiness-working-tree
+    date: '2026-12-06'
+    commit: d183f8d2e2de01b38c702b905f964bca3451efa9 (dirty working tree)
+    cli: 1.76.0

@@ -23,14 +23,17 @@ export function SignupForm() {
     }
     setSubmitting(true);
     setError(null);
+    try {
     const result = await signupAction(form);
-    setSubmitting(false);
     if (!result.success) {
       setError(result.error);
       return;
     }
     router.push("/bookings");
     router.refresh();
+    } catch {
+      setError("We couldn’t confirm your account was created. Try logging in before signing up again.");
+    } finally { setSubmitting(false); }
   }
 
   return (

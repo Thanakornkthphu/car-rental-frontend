@@ -10,6 +10,16 @@ async function proxyRequest(request: NextRequest, { params }: ProxyContext) {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL;
   if (!apiUrl) return Response.json({ message: "NEXT_PUBLIC_API_URL is not configured." }, { status: 500 });
 
+  const isMutation = !["GET", "HEAD"].includes(request.method);
+  const origin = request.headers.get("origin");
+  const requestHost = request.headers.get("host");
+  const isSameOrigin = origin
+    ? URL.canParse(origin) && new URL(origin).host === requestHost
+    : request.headers.get("sec-fetch-site") === "same-origin";
+  if (isMutation && !isSameOrigin) {
+    return Response.json({ message: "This request must come from the application." }, { status: 403 });
+  }
+
   const { path } = await params;
   const targetUrl = new URL(path.map(encodeURIComponent).join("/"), `${apiUrl}/`);
   targetUrl.search = request.nextUrl.search;
@@ -20,6 +30,8 @@ async function proxyRequest(request: NextRequest, { params }: ProxyContext) {
     const response = await axios.request<ArrayBuffer>({
       url: targetUrl.toString(),
       method: request.method,
+      timeout: 30_000,
+      signal: request.signal,
       data: body,
       responseType: "arraybuffer",
       validateStatus: () => true,
@@ -35,7 +47,10 @@ async function proxyRequest(request: NextRequest, { params }: ProxyContext) {
       status: response.status,
       headers: typeof contentType === "string" ? { "Content-Type": contentType } : undefined,
     });
-  } catch {
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.code === "ECONNABORTED") {
+      return Response.json({ message: "The request took too long. Please try again." }, { status: 504 });
+    }
     return Response.json({ message: "Unable to reach the backend API." }, { status: 502 });
   }
 }

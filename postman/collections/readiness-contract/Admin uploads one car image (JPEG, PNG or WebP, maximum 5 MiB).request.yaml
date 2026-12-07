@@ -1,0 +1,17 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/cars/images"
+method: POST
+headers:
+  Content-Type: multipart/form-data
+  Accept: application/json
+body:
+  type: formdata
+  content:
+    - type: file
+      key: file
+      src: ""
+      description: "(Required) "
+settings: {}
+examples: ./.resources/Admin uploads one car image (JPEG, PNG or WebP, maximum 5 MiB).resources/examples
+order: 2000

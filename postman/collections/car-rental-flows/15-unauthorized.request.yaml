@@ -1,0 +1,11 @@
+$kind: http-request
+name: Profile requires authentication
+order: 15000
+method: GET
+url: '{{baseUrl}}/user/profile/me'
+scripts:
+  - type: afterResponse
+    code: pm.test('HTTP 401', () => pm.response.to.have.status(401));
+    language: text/javascript
+auth:
+  type: noauth

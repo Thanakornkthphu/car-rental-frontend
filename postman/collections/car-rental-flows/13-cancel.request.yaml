@@ -1,0 +1,9 @@
+$kind: http-request
+name: Owner cancels the booking
+order: 13000
+method: DELETE
+url: '{{baseUrl}}/booking/{{bookingId}}'
+scripts:
+  - type: afterResponse
+    code: pm.test('HTTP 200', () => pm.response.to.have.status(200));
+    language: text/javascript

@@ -1,0 +1,4 @@
+workflows:
+  syncSpecToCollection:
+    - spec: ../postman/specs/readiness.yaml
+      collection: ../postman/collections/readiness-contract

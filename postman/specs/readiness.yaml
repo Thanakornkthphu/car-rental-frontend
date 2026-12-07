@@ -1,0 +1,93 @@
+openapi: 3.0.3
+info:
+  title: Prompt Drive readiness changes
+  version: 1.1.0
+  description: Additive contract for the local implementation. Payment remains a demo; no real charges.
+servers:
+  - url: http://127.0.0.1:4321
+security:
+  - bearer: []
+paths:
+  /user/profile/me:
+    patch:
+      operationId: updateMyProfile
+      summary: Update the authenticated user's name and email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                name: { type: string, minLength: 1, maxLength: 100 }
+                email: { type: string, format: email, maxLength: 254 }
+      responses:
+        '200':
+          description: Sanitized current user; no password or token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '400': { description: Invalid input }
+        '401': { description: Authentication required }
+        '409': { description: Email already in use }
+  /user/profile/me/avatar:
+    post:
+      operationId: uploadMyAvatar
+      summary: Upload a JPEG, PNG or WebP avatar (maximum 5 MiB)
+      requestBody: { $ref: '#/components/requestBodies/ImageUpload' }
+      responses:
+        '201':
+          description: Updated current user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '400': { description: Invalid image or file too large }
+        '401': { description: Authentication required }
+        '503': { description: Image storage unavailable }
+        '413': { description: File too large }
+  /cars/images:
+    post:
+      operationId: uploadCarImage
+      summary: Admin uploads one car image (JPEG, PNG or WebP, maximum 5 MiB)
+      requestBody: { $ref: '#/components/requestBodies/ImageUpload' }
+      responses:
+        '201':
+          description: Image URL to save in existing car image/images fields
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [url]
+                properties:
+                  url: { type: string, format: uri }
+        '400': { description: Invalid image or file too large }
+        '401': { description: Authentication required }
+        '403': { description: Administrator required }
+        '503': { description: Image storage unavailable }
+        '413': { description: File too large }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  requestBodies:
+    ImageUpload:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            type: object
+            required: [file]
+            properties:
+              file: { type: string, format: binary }
+  schemas:
+    User:
+      type: object
+      required: [id, name, email, role]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        email: { type: string, format: email }
+        role: { type: string, enum: [user, admin] }
+        avatarUrl: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }

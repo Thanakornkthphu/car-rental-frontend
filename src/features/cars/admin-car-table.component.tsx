@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { carsQueryKey } from "@/core/constants/query-key.constant";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import type { Car } from "@/core/types/car.type";
 import { formatCurrencyTHB } from "@/core/utils/format.util";
@@ -18,10 +20,12 @@ interface AdminCarTableProps {
 
 export function AdminCarTable({ cars }: AdminCarTableProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [formModalOpen, setFormModalOpen] = useState(false);
   const [editingCar, setEditingCar] = useState<Car | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Car | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   function openCreateModal() {
     setEditingCar(null);
@@ -36,14 +40,21 @@ export function AdminCarTable({ cars }: AdminCarTableProps) {
   async function handleDelete() {
     if (!deleteTarget) return;
     setDeleting(true);
-    await deleteCarAction(deleteTarget._id);
-    setDeleting(false);
+    setError(null);
+    try {
+    const result = await deleteCarAction(deleteTarget._id);
+    if (!result.success) { setError(result.error); return; }
     setDeleteTarget(null);
+    void queryClient.invalidateQueries({ queryKey: carsQueryKey });
     router.refresh();
+    } catch {
+      setError("Unable to delete this car. Please try again.");
+    } finally { setDeleting(false); }
   }
 
   return (
     <div className="flex flex-col gap-4">
+      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
       <div className="flex justify-end">
         <Button testId="admin-add-car-button" onClick={openCreateModal}>
           <Plus className="size-4" aria-hidden="true" />
@@ -83,6 +94,7 @@ export function AdminCarTable({ cars }: AdminCarTableProps) {
                     <div className="flex gap-2">
                       <Button
                         testId={`admin-car-${car._id}-edit-button`}
+                        aria-label={`Edit ${car.brand} ${car.model}`}
                         variant="ghost"
                         size="sm"
                         onClick={() => openEditModal(car)}
@@ -91,6 +103,7 @@ export function AdminCarTable({ cars }: AdminCarTableProps) {
                       </Button>
                       <Button
                         testId={`admin-car-${car._id}-delete-button`}
+                        aria-label={`Delete ${car.brand} ${car.model}`}
                         variant="ghost"
                         size="sm"
                         onClick={() => setDeleteTarget(car)}
@@ -110,7 +123,7 @@ export function AdminCarTable({ cars }: AdminCarTableProps) {
         open={formModalOpen}
         car={editingCar}
         onClose={() => setFormModalOpen(false)}
-        onSaved={() => router.refresh()}
+        onSaved={() => { void queryClient.invalidateQueries({ queryKey: carsQueryKey }); router.refresh(); }}
       />
 
       <ConfirmDialog

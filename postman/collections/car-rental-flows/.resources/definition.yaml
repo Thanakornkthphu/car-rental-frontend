@@ -1,0 +1,16 @@
+$kind: collection
+name: Car rental local flow checks
+description: Runs only against a disposable local API and database. Seed it before each run. No live charges or Atlas writes.
+variables:
+  baseUrl: http://127.0.0.1:4321
+  accessToken: ''
+  otherToken: ''
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
+scripts:
+  - type: http:beforeRequest
+    language: text/javascript
+    code: const target = new URL(pm.variables.get('baseUrl')); if (!['127.0.0.1', 'localhost'].includes(target.hostname)) throw new Error('This flow suite must target a disposable LOCAL database.'); if (!pm.collectionVariables.get('startDate')) { const start = new Date(); start.setUTCDate(start.getUTCDate() + 30); start.setUTCHours(1, 0, 0, 0); const end = new Date(start.getTime() + 86400000); pm.collectionVariables.set('startDate', start.toISOString()); pm.collectionVariables.set('endDate', end.toISOString()); }

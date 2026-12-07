@@ -1,12 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { CalendarDays, Mail, Pencil, User as UserIcon, X } from "lucide-react";
 import type { User } from "@/core/types/user.type";
 import { Button } from "@/core/components/button.component";
 import { Card } from "@/core/components/card.component";
 import { Input } from "@/core/components/input.component";
 import { formatDate } from "@/core/utils/format.util";
+import { getApiErrorMessage } from "@/core/utils/api-error.util";
+import { updateMyProfile, uploadMyAvatar } from "@/features/auth/profile-client.service";
 
 interface ProfileCardProps {
   user: User;
@@ -14,8 +17,34 @@ interface ProfileCardProps {
 }
 
 export function ProfileCard({ user, bookingCount }: ProfileCardProps) {
+  const router = useRouter();
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState({ name: user.name, email: user.email });
+  const [avatar, setAvatar] = useState<File | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  async function handleSave(event: React.FormEvent) {
+    event.preventDefault();
+    setSaving(true);
+    setError(null);
+    setNotice(null);
+    let profileSaved = false;
+    try {
+      await updateMyProfile(draft);
+      profileSaved = true;
+      if (avatar) await uploadMyAvatar(avatar);
+      setIsEditing(false);
+      setAvatar(null);
+      setNotice("Profile updated.");
+    } catch (error) {
+      setError((profileSaved ? "Name and email saved. " : "") + getApiErrorMessage(error, "Unable to save your changes. Please try again."));
+    } finally {
+      setSaving(false);
+      router.refresh();
+    }
+  }
 
   return (
     <Card padding="lg" className="flex flex-col gap-6">
@@ -27,10 +56,14 @@ export function ProfileCard({ user, bookingCount }: ProfileCardProps) {
           variant="ghost"
           size="sm"
           className="shrink-0 text-brand!"
+          disabled={saving}
           aria-expanded={isEditing}
           aria-controls="profile-card-information"
           onClick={() => {
             setDraft({ name: user.name, email: user.email });
+            setAvatar(null);
+            setError(null);
+            setNotice(null);
             setIsEditing((editing) => !editing);
           }}
         >
@@ -40,12 +73,14 @@ export function ProfileCard({ user, bookingCount }: ProfileCardProps) {
       </div>
       <div id="profile-card-information">
         {isEditing ? (
-          <form method="post" aria-labelledby="profile-card-title" data-testid="profile-edit-form" className="flex flex-col gap-5" onSubmit={(event) => event.preventDefault()}>
+          <form method="post" aria-labelledby="profile-card-title" data-testid="profile-edit-form" className="flex flex-col gap-5" onSubmit={handleSave}>
             <Input
               label="Full name *"
               name="name"
               testId="profile-name-input"
               autoComplete="name"
+              maxLength={100}
+              disabled={saving}
               value={draft.name}
               onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))}
               required
@@ -58,6 +93,8 @@ export function ProfileCard({ user, bookingCount }: ProfileCardProps) {
               inputMode="email"
               testId="profile-email-input"
               autoComplete="email"
+              maxLength={254}
+              disabled={saving}
               autoCapitalize="none"
               spellCheck={false}
               value={draft.email}
@@ -65,7 +102,18 @@ export function ProfileCard({ user, bookingCount }: ProfileCardProps) {
               required
               className="h-12! text-base! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             />
-            <Button type="submit" testId="profile-save-button" disabled className="w-full">Save changes</Button>
+            <Input label="Profile photo (JPEG, PNG or WebP, up to 5 MB)" name="avatar" type="file" accept="image/jpeg,image/png,image/webp" testId="profile-avatar-input" disabled={saving} onChange={(event) => {
+              const file = event.target.files?.[0] ?? null;
+              if (file && (file.size > 5 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(file.type))) {
+                event.target.value = "";
+                setAvatar(null);
+                setError("Choose a JPEG, PNG or WebP image smaller than 5 MB.");
+                return;
+              }
+              setError(null);
+              setAvatar(file);
+            }} />
+            <Button type="submit" testId="profile-save-button" loading={saving} className="w-full">Save changes</Button>
           </form>
         ) : (
           <div className="flex flex-col gap-4">
@@ -80,6 +128,8 @@ export function ProfileCard({ user, bookingCount }: ProfileCardProps) {
           </div>
         )}
       </div>
+      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      {notice && <p role="status" className="text-sm text-foreground">{notice}</p>}
       <div className="flex items-center gap-3">
         <CalendarDays className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
         <p className="text-foreground">Member since {formatDate(user.createdAt)}</p>

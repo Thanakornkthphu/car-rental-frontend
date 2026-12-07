@@ -16,9 +16,6 @@ interface NavbarProps {
 function NavLinks({ user, idPrefix }: { user: User | null; idPrefix: string }) {
   return (
     <>
-      <Link href="/cars" data-testid={`${idPrefix}-cars-link`} className="text-sm font-medium text-foreground hover:text-brand">
-        Cars
-      </Link>
       <Link href="/about" data-testid={`${idPrefix}-about-link`} className="text-sm font-medium text-foreground hover:text-brand">
         About
       </Link>

@@ -1,0 +1,3 @@
+$kind: collection
+name: user/profile/me
+order: 1000

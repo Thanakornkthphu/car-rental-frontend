@@ -1,0 +1,7 @@
+simulation: readiness
+routing: path
+mocks:
+  - name: backend
+    routeKey: backend
+    origin: [prompt-drive-api.test]
+    path: postman/mocks/readiness-api

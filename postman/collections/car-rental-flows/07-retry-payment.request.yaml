@@ -1,0 +1,22 @@
+$kind: http-request
+name: Retry payment on the original booking
+order: 7000
+method: POST
+url: '{{baseUrl}}/payment/pay'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 201', () => pm.response.to.have.status(201));
+      pm.test('Original booking payment succeeds', () => pm.expect(pm.response.json().payment.status).to.equal('success'));
+    language: text/javascript
+body:
+  type: json
+  content: |-
+    {
+      "bookingId": "{{bookingId}}",
+      "cardNumber": "4111111111111111",
+      "cardHolder": "Local Flow Test",
+      "expiryMonth": "12",
+      "expiryYear": "2099",
+      "cvv": "123"
+    }

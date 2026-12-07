@@ -1,0 +1,20 @@
+$kind: http-request
+name: Cannot pay a confirmed booking twice
+order: 9000
+method: POST
+url: '{{baseUrl}}/payment/pay'
+scripts:
+  - type: afterResponse
+    code: pm.test('HTTP 400', () => pm.response.to.have.status(400));
+    language: text/javascript
+body:
+  type: json
+  content: |-
+    {
+      "bookingId": "{{bookingId}}",
+      "cardNumber": "4111111111111111",
+      "cardHolder": "Local Flow Test",
+      "expiryMonth": "12",
+      "expiryYear": "2099",
+      "cvv": "123"
+    }

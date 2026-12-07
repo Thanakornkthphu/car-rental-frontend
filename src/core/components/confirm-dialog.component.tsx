@@ -10,6 +10,7 @@ interface ConfirmDialogProps {
   title: string;
   message: string;
   confirmLabel?: string;
+  cancelLabel?: string;
   destructive?: boolean;
   loading?: boolean;
   testId: string;
@@ -22,6 +23,7 @@ export function ConfirmDialog({
   title,
   message,
   confirmLabel = "Confirm",
+  cancelLabel = "Cancel",
   destructive = false,
   loading = false,
   testId,
@@ -30,11 +32,12 @@ export function ConfirmDialog({
     <Modal open={open} onClose={onClose} title={title} testId={testId}>
       <p className="text-sm text-muted-foreground">{message}</p>
       <div className="mt-6 flex justify-end gap-2">
-        <Button testId={`${testId}-cancel-button`} variant="outline" onClick={onClose}>
-          Cancel
+        <Button testId={`${testId}-cancel-button`} type="button" variant="outline" onClick={onClose} disabled={loading} autoFocus>
+          {cancelLabel}
         </Button>
         <Button
           testId={`${testId}-confirm-button`}
+          type="button"
           variant={destructive ? "destructive" : "primary"}
           onClick={onConfirm}
           loading={loading}

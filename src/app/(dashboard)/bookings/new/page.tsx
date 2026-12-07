@@ -26,7 +26,7 @@ export default async function NewBookingPage({ searchParams }: NewBookingPagePro
         <h1 className="mb-6 text-2xl font-semibold text-foreground">Confirm &amp; Pay</h1>
         <BookingSummary car={car} startDate={start} endDate={end} totalPrice={totalPrice} />
       </div>
-      <BookingForm carId={car._id} startDate={start} endDate={end} />
+      <BookingForm carId={car._id} startDate={start} endDate={end} totalPrice={totalPrice} />
     </Container>
   );
 }

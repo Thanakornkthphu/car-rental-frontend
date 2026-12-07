@@ -1,0 +1,16 @@
+$kind: http-request
+name: Cancellation releases the car
+order: 14000
+method: GET
+url: '{{baseUrl}}/cars?startDate={{startDate}}&endDate={{endDate}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', () => pm.response.to.have.status(200));
+      pm.test('Cancelled car is available again', () => pm.expect(pm.response.json().some(car => car._id === '202612060000000000000200')).to.equal(true));
+    language: text/javascript
+auth:
+  type: noauth
+queryParams:
+  startDate: '{{startDate}}'
+  endDate: '{{endDate}}'

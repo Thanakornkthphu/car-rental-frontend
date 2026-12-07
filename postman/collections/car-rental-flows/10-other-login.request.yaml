@@ -1,0 +1,20 @@
+$kind: http-request
+name: Login another local user
+order: 10000
+method: POST
+url: '{{baseUrl}}/auth/login'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 201', () => pm.response.to.have.status(201));
+      pm.collectionVariables.set('otherToken', pm.response.json().accessToken);
+    language: text/javascript
+body:
+  type: json
+  content: |-
+    {
+      "email": "other@prompt-drive.test",
+      "password": "FlowCheck123!"
+    }
+auth:
+  type: noauth

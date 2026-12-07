@@ -1,0 +1,20 @@
+$kind: http-request
+name: Login local customer
+order: 1000
+method: POST
+url: '{{baseUrl}}/auth/login'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 201', () => pm.response.to.have.status(201));
+      const body = pm.response.json(); pm.test('Login returns a token', () => pm.expect(body.accessToken).to.be.a('string')); pm.collectionVariables.set('accessToken', body.accessToken);
+    language: text/javascript
+body:
+  type: json
+  content: |-
+    {
+      "email": "driver@prompt-drive.test",
+      "password": "FlowCheck123!"
+    }
+auth:
+  type: noauth

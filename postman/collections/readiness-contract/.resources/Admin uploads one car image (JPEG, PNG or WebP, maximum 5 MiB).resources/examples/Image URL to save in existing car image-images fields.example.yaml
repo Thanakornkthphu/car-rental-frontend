@@ -1,0 +1,26 @@
+$kind: http-example
+name: Image URL to save in existing car image/images fields
+request:
+  url: "{{baseUrl}}/cars/images"
+  method: POST
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "url": "http://EgsbuyodXGYwHrGBa.odrpRdJibqOygikxcdw6vLM4tEfySyg+3L6-eSrZcV0s1-qqb+LQxEn"
+      }
+order: 1000

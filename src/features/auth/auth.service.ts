@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
-import { ACCESS_TOKEN_COOKIE_NAME, apiFetch } from "@/core/services/api.service";
+import { cache } from "react";
+import { ACCESS_TOKEN_COOKIE_NAME, ApiError, apiFetch } from "@/core/services/api.service";
 import type { LoginInput, SignupInput, User } from "@/core/types/user.type";
 
 interface ApiUser {
@@ -43,16 +44,17 @@ export async function getUserById(id: string): Promise<User | null> {
   return user ? toUser(user) : null;
 }
 
-export async function getCurrentUser(): Promise<User | null> {
+export const getCurrentUser = cache(async (): Promise<User | null> => {
   const token = (await cookies()).get(ACCESS_TOKEN_COOKIE_NAME)?.value;
   if (!token) return null;
 
   try {
     return toUser(await apiFetch<ApiUser>("/user/profile/me"));
-  } catch {
-    return null;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) return null;
+    throw error;
   }
-}
+});
 
 export async function createSession(accessToken: string): Promise<void> {
   (await cookies()).set(ACCESS_TOKEN_COOKIE_NAME, accessToken, {

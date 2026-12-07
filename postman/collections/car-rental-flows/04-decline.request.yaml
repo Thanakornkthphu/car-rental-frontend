@@ -1,0 +1,22 @@
+$kind: http-request
+name: Record a declined demo payment
+order: 4000
+method: POST
+url: '{{baseUrl}}/payment/pay'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 201', () => pm.response.to.have.status(201));
+      pm.test('Payment is declined', () => pm.expect(pm.response.json().payment.status).to.equal('failed'));
+    language: text/javascript
+body:
+  type: json
+  content: |-
+    {
+      "bookingId": "{{bookingId}}",
+      "cardNumber": "4000000000000002",
+      "cardHolder": "Local Flow Test",
+      "expiryMonth": "12",
+      "expiryYear": "2099",
+      "cvv": "123"
+    }

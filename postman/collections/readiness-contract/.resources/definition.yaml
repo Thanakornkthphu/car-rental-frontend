@@ -1,0 +1,11 @@
+$kind: collection
+description: Additive contract for the local implementation. Payment remains a demo; no real charges.
+variables:
+  baseUrl: http://127.0.0.1:4321
+  bearerToken: ""
+auth:
+  - id: ca3d82cb-5495-4bd9-98f8-d27cf38283c6
+    type: bearer
+    name: bearer auth
+    credentials:
+      token: "{{bearerToken}}"

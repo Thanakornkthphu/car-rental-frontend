@@ -5,8 +5,7 @@ import { browserApiClient } from "@/core/services/browser-api-client.service";
 import type { Car } from "@/core/types/car.type";
 import { type ApiCar, toCar } from "@/features/cars/car.util";
 import type { RentalPeriod } from "@/core/types/rental-period.type";
-
-export const carsQueryKey = ["cars"] as const;
+import { carsQueryKey } from "@/core/constants/query-key.constant";
 
 async function fetchCars(rentalPeriod: RentalPeriod | null | undefined, signal: AbortSignal): Promise<Car[]> {
   const { data } = await browserApiClient.get<ApiCar[]>("/cars", { params: rentalPeriod ?? undefined, signal });

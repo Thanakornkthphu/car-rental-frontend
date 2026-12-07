@@ -8,6 +8,8 @@ import { Modal } from "@/core/components/modal.component";
 import { Input } from "@/core/components/input.component";
 import { Select } from "@/core/components/select.component";
 import { Button } from "@/core/components/button.component";
+import { CarImageEditor } from "@/features/cars/car-image-editor.component";
+import { getCarImages } from "@/features/cars/car.util";
 
 const EMPTY_FORM: CarFormInput = {
   brand: "",
@@ -20,6 +22,8 @@ const EMPTY_FORM: CarFormInput = {
   transmission: "auto",
   fuelType: "petrol",
   available: true,
+  image: null,
+  images: [],
 };
 
 interface AdminCarFormModalProps {
@@ -44,9 +48,10 @@ interface CarFormFieldsProps {
 }
 
 function CarFormFields({ car, onClose, onSaved }: CarFormFieldsProps) {
-  const [form, setForm] = useState<CarFormInput>(() => (car ? { ...car } : EMPTY_FORM));
+  const [form, setForm] = useState<CarFormInput>(() => (car ? { ...car, images: getCarImages(car) } : EMPTY_FORM));
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
 
   function updateField<K extends keyof CarFormInput>(key: K, value: CarFormInput[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -56,14 +61,19 @@ function CarFormFields({ car, onClose, onSaved }: CarFormFieldsProps) {
     event.preventDefault();
     setSaving(true);
     setError(null);
+    try {
     const result = car ? await updateCarAction(car._id, form) : await createCarAction(form);
-    setSaving(false);
     if (!result.success) {
       setError(result.error);
       return;
     }
     onSaved();
     onClose();
+    } catch {
+      setError("Unable to save the car. Please try again.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -144,26 +154,18 @@ function CarFormFields({ car, onClose, onSaved }: CarFormFieldsProps) {
         value={form.fuelType}
         onChange={(event) => updateField("fuelType", event.target.value as CarFormInput["fuelType"])}
       />
-      <label className="flex items-center gap-2 text-sm text-foreground">
-        <input
-          type="checkbox"
-          data-testid="admin-car-available-checkbox"
-          checked={form.available}
-          onChange={(event) => updateField("available", event.target.checked)}
-          className="size-4 rounded border-border"
-        />
-        Available for booking
-      </label>
+      <Select label="Status" testId="admin-car-status-select" options={[{ value: "available", label: "Available" }, { value: "coming_soon", label: "Coming soon" }]} value={form.available ? "available" : "coming_soon"} onChange={(event) => updateField("available", event.target.value === "available")} />
+      <CarImageEditor images={form.images} cover={form.image ?? null} onChange={(images, image) => setForm(current => ({ ...current, images, image }))} onUploadingChange={setUploading} />
       {error && (
-        <p className="text-sm text-red-500" data-testid="admin-car-form-error">
+        <p role="alert" className="text-sm text-red-500" data-testid="admin-car-form-error">
           {error}
         </p>
       )}
       <div className="flex justify-end gap-2">
-        <Button testId="admin-car-form-cancel-button" type="button" variant="outline" onClick={onClose}>
+        <Button testId="admin-car-form-cancel-button" type="button" variant="outline" onClick={onClose} disabled={saving || uploading}>
           Cancel
         </Button>
-        <Button testId="admin-car-form-submit-button" type="submit" loading={saving}>
+        <Button testId="admin-car-form-submit-button" type="submit" loading={saving} disabled={uploading}>
           {car ? "Save changes" : "Add car"}
         </Button>
       </div>

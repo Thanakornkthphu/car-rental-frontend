@@ -1,0 +1,12 @@
+version: 1
+id: 222c1321-f609-4a6d-b359-2458e98b7872
+name: readiness-api
+slug: readiness-api
+protocol: http
+port: 4500
+interceptRequests: true
+origin: prompt-drive-api.test
+scenarios:
+  - name: default
+    path: ./default.js
+    default: true

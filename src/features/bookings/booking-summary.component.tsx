@@ -1,4 +1,5 @@
 import { CarFront } from "lucide-react";
+import Image from "next/image";
 import type { Car } from "@/core/types/car.type";
 import { Card } from "@/core/components/card.component";
 import { countRentalDays, formatCurrencyTHB, formatDateTime } from "@/core/utils/format.util";
@@ -8,18 +9,24 @@ interface BookingSummaryProps {
   startDate: string;
   endDate: string;
   totalPrice: number;
+  children?: React.ReactNode;
 }
 
-export function BookingSummary({ car, startDate, endDate, totalPrice }: BookingSummaryProps) {
+export function BookingSummary({ car, startDate, endDate, totalPrice, children }: BookingSummaryProps) {
   const nights = countRentalDays(startDate, endDate);
+  const image = car.image || car.images[0];
 
   return (
     <Card padding="md" className="flex flex-col gap-4">
-      <div className="flex items-center gap-3">
-        <div className="flex size-14 items-center justify-center rounded-card bg-border/40">
-          <CarFront className="size-6 text-muted-foreground" aria-hidden="true" />
+      <div className="flex items-start gap-3 sm:gap-6">
+        <div className="relative flex h-20 w-28 shrink-0 items-center justify-center overflow-hidden rounded-button-full bg-border/40 sm:h-28 sm:w-40">
+          {image ? (
+            <Image src={image} alt={`${car.brand} ${car.model}`} fill sizes="(min-width: 640px) 160px, 112px" className="object-cover" />
+          ) : (
+            <CarFront className="size-6 text-muted-foreground" aria-hidden="true" />
+          )}
         </div>
-        <div>
+        <div className="min-w-0 break-words">
           <p className="font-semibold text-foreground">
             {car.brand} {car.model}
           </p>
@@ -46,6 +53,7 @@ export function BookingSummary({ car, startDate, endDate, totalPrice }: BookingS
           <dd>{formatCurrencyTHB(totalPrice)}</dd>
         </div>
       </dl>
+      {children && <div className="border-t border-border pt-2">{children}</div>}
     </Card>
   );
 }

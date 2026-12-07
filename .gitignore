@@ -12,6 +12,8 @@
 
 # testing
 /coverage
+/.test-build/
+/postman/.dependencies/
 
 # next.js
 /.next/

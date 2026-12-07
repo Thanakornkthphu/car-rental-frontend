@@ -1,0 +1,19 @@
+$kind: http-request
+name: Create pending booking
+order: 3000
+method: POST
+url: '{{baseUrl}}/booking'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 201', () => pm.response.to.have.status(201));
+      const body = pm.response.json().booking; pm.test('Server calculates one day price', () => pm.expect(body.totalPrice).to.equal(1000)); pm.test('Booking is pending', () => pm.expect(body.status).to.equal('pending')); pm.collectionVariables.set('bookingId', body.id);
+    language: text/javascript
+body:
+  type: json
+  content: |-
+    {
+      "car": "202612060000000000000200",
+      "startDate": "{{startDate}}",
+      "endDate": "{{endDate}}"
+    }
