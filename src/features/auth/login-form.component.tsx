@@ -62,9 +62,9 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
       <Button testId="login-submit-button" type="submit" loading={submitting} className="w-full">
         Log in
       </Button>
-      <p className="text-center text-xs text-muted-foreground">
+      {DEMO_ACCOUNT && <p className="text-center text-xs text-muted-foreground">
         {`Demo account: ${DEMO_ACCOUNT}`}
-      </p>
+      </p>}
     </form>
   );
 }

@@ -28,7 +28,7 @@ export function Select({ label, options, testId, id, className, placeholder, hid
           data-testid={testId}
           aria-labelledby={`${selectId}-label`}
           className={cn(
-            "h-10 w-full appearance-none rounded-card border border-border bg-background px-3 pr-9 text-sm text-foreground outline-none focus:border-brand dark:bg-surface",
+            "h-10 w-full appearance-none rounded-button-full border border-border bg-background px-3 pr-9 text-sm text-foreground outline-none focus:border-brand dark:bg-surface",
             className
           )}
           {...rest}

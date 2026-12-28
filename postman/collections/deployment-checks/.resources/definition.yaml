@@ -1,0 +1,7 @@
+$kind: collection
+name: Deployed API reachability
+description: Public read and empty-login checks only. No credentials, tokens, bookings or data changes.
+variables:
+  baseUrl: https://car-rental-backend-989i.onrender.com
+auth:
+  type: noauth

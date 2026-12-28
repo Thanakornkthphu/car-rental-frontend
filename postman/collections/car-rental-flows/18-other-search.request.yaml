@@ -1,0 +1,19 @@
+$kind: http-request
+name: Search cannot reveal another user's booking
+order: 18000
+method: GET
+url: '{{baseUrl}}/booking?search={{bookingId}}&page=1&limit=1'
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{otherToken}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', () => pm.response.to.have.status(200));
+      pm.test('Ownership is enforced during search', () => {
+        pm.expect(pm.response.json().meta.total).to.equal(0);
+        pm.expect(pm.response.json().data).to.have.lengthOf(0);
+      });
+    language: text/javascript

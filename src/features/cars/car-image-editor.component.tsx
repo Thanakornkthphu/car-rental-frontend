@@ -1,8 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
-import { Input } from "@/core/components/input.component";
+import { useRef, useState } from "react";
 import { Button } from "@/core/components/button.component";
 import { getApiErrorMessage } from "@/core/utils/api-error.util";
 import { uploadCarImage } from "@/features/cars/car-image-client.service";
@@ -17,6 +16,7 @@ interface CarImageEditorProps {
 const MAX_CAR_IMAGES = 10;
 
 export function CarImageEditor({ images, cover, onChange, onUploadingChange }: CarImageEditorProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -46,7 +46,25 @@ export function CarImageEditor({ images, cover, onChange, onUploadingChange }: C
   return (
     <fieldset className="flex min-w-0 flex-col gap-3" disabled={uploading}>
       <legend className="mb-2 text-sm font-medium">Car images</legend>
-      <Input label="Add photos (up to 10, maximum 5 MB each)" testId="admin-car-images-input" type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={handleUpload} />
+      <div
+        data-testid="admin-car-images-dropzone"
+        className="flex min-h-48 flex-col items-center justify-center gap-2 border-2 border-dashed border-border px-4 py-6 text-center"
+        onDragOver={(event) => event.preventDefault()}
+        onDrop={(event) => {
+          event.preventDefault();
+          if (!uploading && inputRef.current) {
+            const files = new DataTransfer();
+            for (const file of event.dataTransfer.files) files.items.add(file);
+            inputRef.current.files = files.files;
+            void handleUpload({ target: inputRef.current } as React.ChangeEvent<HTMLInputElement>);
+          }
+        }}
+      >
+        <input ref={inputRef} id="admin-car-images-input" aria-label="Add photos (up to 10, maximum 5 MB each)" data-testid="admin-car-images-input" type="file" multiple accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={handleUpload} />
+        <span className="text-base font-medium">Drag your files here</span>
+        <span className="text-sm text-muted-foreground">or</span>
+        <Button type="button" testId="admin-car-images-browse-button" onClick={() => inputRef.current?.click()}>Browse</Button>
+      </div>
       {uploading && <p role="status" className="text-sm text-muted-foreground">Uploading photos…</p>}
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">

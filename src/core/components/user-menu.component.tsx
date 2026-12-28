@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { Avatar } from "@/core/components/avatar.component";
 import { LogOut, UserRound } from "lucide-react";
 import type { User } from "@/core/types/user.type";
 import { Button } from "@/core/components/button.component";
@@ -33,7 +33,6 @@ export function UserMenu({ user, onLogoutAction }: UserMenuProps) {
   const groupRef = useRef<HTMLDivElement>(null);
   const enterOnOpen = useRef(false);
   const [isOpen, setIsOpen] = useState(false);
-  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
 
   function items() {
     return Array.from(groupRef.current?.querySelectorAll<HTMLElement>("[data-account-menu-item]") ?? []);
@@ -156,9 +155,7 @@ export function UserMenu({ user, onLogoutAction }: UserMenuProps) {
           }
         }}
       >
-        {user.avatarUrl && user.avatarUrl !== failedAvatarUrl ? (
-          <Image src={user.avatarUrl} alt="" width={36} height={36} unoptimized className="size-full object-cover" onError={() => setFailedAvatarUrl(user.avatarUrl ?? null)} />
-        ) : <UserRound className="size-5" aria-hidden="true" />}
+        <Avatar src={user.avatarUrl} className="size-full" />
       </button>
       <div
         ref={menuRef}

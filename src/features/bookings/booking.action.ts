@@ -8,7 +8,7 @@ import { createBooking, deleteBooking, getBookingById, updateBookingStatus } fro
 import { recordPayment } from "@/features/bookings/payment.service";
 import { getCurrentUser } from "@/features/auth/auth.service";
 
-type ActionResult<T = undefined> = { success: true; data: T } | { success: false; error: string; bookingId?: string };
+type ActionResult<T = undefined> = { success: true; data: T } | { success: false; error: string; bookingId?: string; expiresAt?: string };
 
 function revalidateBookingPaths() {
   revalidatePath("/bookings");
@@ -29,6 +29,7 @@ interface CreateBookingParams {
 
 export async function createBookingAction(params: CreateBookingParams): Promise<ActionResult<{ bookingId: string }>> {
   let bookingId = params.bookingId;
+  let expiresAt: string | undefined;
   try {
   const user = await getCurrentUser();
   if (!user) return { success: false, error: "Please log in to book a car." };
@@ -45,6 +46,7 @@ export async function createBookingAction(params: CreateBookingParams): Promise<
     if (bookingId) {
       const booking = await getBookingById(bookingId);
       if (!booking || booking.userId !== user._id) return { success: false, error: "Booking not found." };
+      expiresAt = booking.expiresAt;
       if (booking.status === "confirmed") return { success: true, data: { bookingId } };
       if (booking.status !== "pending") return { success: false, error: "This booking is closed. Please search for a car again.", bookingId };
     } else {
@@ -56,6 +58,7 @@ export async function createBookingAction(params: CreateBookingParams): Promise<
       endDate: params.endDate,
       });
       bookingId = booking._id;
+      expiresAt = booking.expiresAt;
     }
     const payment = await recordPayment(
       {
@@ -68,12 +71,12 @@ export async function createBookingAction(params: CreateBookingParams): Promise<
       }
     );
     revalidateBookingPaths();
-    if (payment.status === "failed") return { success: false, error: "Payment was declined. Retry this booking or cancel it from My Bookings.", bookingId };
+    if (payment.status === "failed") return { success: false, error: "Payment was declined. Retry this booking or cancel it from My Bookings.", bookingId, expiresAt };
 
     return { success: true, data: { bookingId } };
   } catch (error) {
     revalidateBookingPaths();
-    return { success: false, error: error instanceof Error ? error.message : "Unable to complete payment. Check My Bookings before trying again.", bookingId };
+    return { success: false, error: error instanceof Error ? error.message : "Unable to complete payment. Check My Bookings before trying again.", bookingId, expiresAt };
   }
 }
 

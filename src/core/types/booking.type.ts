@@ -8,6 +8,7 @@ export interface Booking {
   endDate: string;
   totalPrice: number;
   status: BookingStatus;
+  expiresAt?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -20,6 +21,7 @@ export interface CreateBookingInput {
 }
 
 export interface BookingSearchParams {
+  search?: string;
   page?: number;
   limit?: number;
   status?: BookingStatus;

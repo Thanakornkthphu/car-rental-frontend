@@ -38,8 +38,10 @@ export async function signup(input: SignupInput): Promise<void> {
   await apiFetch("/auth/signup", { method: "POST", data: input });
 }
 
+const getUsers = cache(() => apiFetch<ApiUser[]>("/user/allUsers"));
+
 export async function getUserById(id: string): Promise<User | null> {
-  const users = await apiFetch<ApiUser[]>("/user/allUsers");
+  const users = await getUsers();
   const user = users.find((item) => (item._id ?? item.id) === id);
   return user ? toUser(user) : null;
 }

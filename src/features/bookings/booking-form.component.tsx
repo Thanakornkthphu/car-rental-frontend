@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
@@ -9,7 +9,8 @@ import { Card } from "@/core/components/card.component";
 import { Input } from "@/core/components/input.component";
 import { Button } from "@/core/components/button.component";
 import { createBookingAction } from "@/features/bookings/booking.action";
-import { formatCurrencyTHB } from "@/core/utils/format.util";
+import { formatCurrencyTHB, formatDateTime } from "@/core/utils/format.util";
+import { getBookingSecondsLeft } from "./booking-expiry.util";
 import { carsQueryKey } from "@/core/constants/query-key.constant";
 import { PaymentExpiryPicker } from "@/features/bookings/payment-expiry-picker.component";
 import { CARD_BRANDS, getCardBrand } from "@/features/bookings/card-brand.util";
@@ -17,6 +18,7 @@ import { CardBrandIcon } from "@/features/bookings/card-brand-icon.component";
 
 interface BookingFormProps {
   bookingId?: string;
+  expiresAt?: string;
   carId: string;
   startDate: string;
   endDate: string;
@@ -25,14 +27,33 @@ interface BookingFormProps {
 
 const EMPTY_PAYMENT = { cardNumber: "", cardHolder: "", expiryMonth: "", expiryYear: "", cvv: "" };
 
-export function BookingForm({ carId, startDate, endDate, totalPrice, bookingId: initialBookingId }: BookingFormProps) {
+export function BookingForm({ carId, startDate, endDate, totalPrice, bookingId: initialBookingId, expiresAt: initialExpiresAt }: BookingFormProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [payment, setPayment] = useState(EMPTY_PAYMENT);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [bookingId, setBookingId] = useState(initialBookingId);
+  const [expiresAt, setExpiresAt] = useState(initialExpiresAt);
+  const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
+  const isExpired = secondsLeft === 0;
   const cardBrand = getCardBrand(payment.cardNumber);
+
+  useEffect(() => {
+    if (!expiresAt || !Number.isFinite(Date.parse(expiresAt))) return;
+    const timer = window.setInterval(() => {
+      const remaining = getBookingSecondsLeft(expiresAt, Date.now());
+      setSecondsLeft(remaining);
+      if (remaining === 0) window.clearInterval(timer);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [expiresAt]);
+
+  useEffect(() => {
+    if (!isExpired) return;
+    void queryClient.invalidateQueries({ queryKey: carsQueryKey });
+    router.refresh();
+  }, [isExpired, queryClient, router]);
 
   function updateField<K extends keyof typeof EMPTY_PAYMENT>(key: K, value: string) {
     setPayment((prev) => ({ ...prev, [key]: value }));
@@ -40,6 +61,7 @@ export function BookingForm({ carId, startDate, endDate, totalPrice, bookingId: 
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
+    if (isExpired || submitting) return;
     if (!payment.expiryMonth || !payment.expiryYear) {
       setError("Please choose your card's expiry month and year.");
       return;
@@ -52,6 +74,7 @@ export function BookingForm({ carId, startDate, endDate, totalPrice, bookingId: 
       if (!result.success) {
         setError(result.error);
         if (result.bookingId) setBookingId(result.bookingId);
+        if (result.expiresAt) setExpiresAt(result.expiresAt);
         return;
       }
       router.push(`/bookings/${result.data.bookingId}/confirmation`);
@@ -78,6 +101,13 @@ export function BookingForm({ carId, startDate, endDate, totalPrice, bookingId: 
           </div>
         </div>
         <p className="text-xs text-muted-foreground">Demo payment only. Use 4111111111111111 to succeed, or 4000000000000002 to try a declined payment. No real charge. Pending bookings are held for 15 minutes.</p>
+        {expiresAt && Number.isFinite(Date.parse(expiresAt)) && (
+          <p className="text-sm text-muted-foreground">
+            Payment due by <time dateTime={expiresAt}>{formatDateTime(expiresAt)} (TH)</time>
+            {secondsLeft !== null && !isExpired && <span role="timer" aria-live="off" className="ml-2 tabular-nums">({Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")} remaining)</span>}
+          </p>
+        )}
+        {isExpired && <p role="alert" className="text-sm text-red-600">This booking has expired. <Link href="/cars" data-testid="payment-expired-search-link" className="underline">Search for an available car</Link>.</p>}
         <div className="relative">
           <Input
             label="Card number"
@@ -129,7 +159,7 @@ export function BookingForm({ carId, startDate, endDate, totalPrice, bookingId: 
             {error}
           </p>
         )}
-        <Button testId="booking-payment-submit-button" type="submit" loading={submitting} className="w-full">
+        <Button testId="booking-payment-submit-button" type="submit" loading={submitting} disabled={isExpired} className="w-full">
           {bookingId ? "Retry payment" : "Confirm & Pay"} {formatCurrencyTHB(totalPrice)}
         </Button>
         {error && <Link href={bookingId ? `/bookings/${bookingId}` : "/bookings"} data-testid="payment-review-booking-link" className="text-center text-sm text-brand">{bookingId ? "View or cancel this booking" : "Check My Bookings"}</Link>}

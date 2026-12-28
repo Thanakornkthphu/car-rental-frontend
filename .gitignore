@@ -13,6 +13,9 @@
 # testing
 /coverage
 /.test-build/
+/.next-e2e/
+/test-results/
+/playwright-report/
 /postman/.dependencies/
 
 # next.js

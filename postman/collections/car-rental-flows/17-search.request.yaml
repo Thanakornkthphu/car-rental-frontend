@@ -1,0 +1,17 @@
+$kind: http-request
+name: Search this user's booking by ID
+order: 17000
+method: GET
+url: '{{baseUrl}}/booking?search={{bookingId}}&page=1&limit=1'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', () => pm.response.to.have.status(200));
+      const result = pm.response.json();
+      pm.test('Search applied before pagination', () => {
+        pm.expect(result.meta.searchApplied).to.equal(true);
+        pm.expect(result.meta.total).to.equal(1);
+        pm.expect(result.data).to.have.lengthOf(1);
+        pm.expect(result.data[0]._id).to.equal(pm.collectionVariables.get('bookingId'));
+      });
+    language: text/javascript

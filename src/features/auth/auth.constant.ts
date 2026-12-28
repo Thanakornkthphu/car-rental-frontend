@@ -1,1 +1,1 @@
-export const DEMO_ACCOUNT = "guest@example.com / password123";
+export const DEMO_ACCOUNT = process.env.NEXT_PUBLIC_DEMO_ACCOUNT?.trim();

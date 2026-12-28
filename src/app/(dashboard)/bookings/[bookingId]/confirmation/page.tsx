@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
 import { Container } from "@/core/components/container.component";
 import { buttonVariants } from "@/core/components/button.component";
@@ -15,6 +15,7 @@ export default async function BookingConfirmationPage({ params }: ConfirmationPa
   const { bookingId } = await params;
   const booking = await getBookingById(bookingId);
   if (!booking) notFound();
+  if (booking.status !== "confirmed" && booking.status !== "completed") redirect(`/bookings/${booking._id}`);
 
   const car = await getCarById(booking.car);
   if (!car) notFound();

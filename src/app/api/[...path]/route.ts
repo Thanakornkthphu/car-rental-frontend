@@ -1,6 +1,7 @@
 import axios from "axios";
 import type { NextRequest } from "next/server";
 import { ACCESS_TOKEN_COOKIE_NAME } from "@/core/services/api.service";
+import { getUpstreamError } from "@/core/utils/upstream-error.util";
 
 interface ProxyContext {
   params: Promise<{ path: string[] }>;
@@ -41,6 +42,8 @@ async function proxyRequest(request: NextRequest, { params }: ProxyContext) {
       },
     });
 
+    const upstreamError = getUpstreamError(response.status, response.headers);
+    if (upstreamError) return Response.json({ message: upstreamError.message }, { status: upstreamError.status });
     const contentType = response.headers["content-type"];
 
     return new Response(response.data, {

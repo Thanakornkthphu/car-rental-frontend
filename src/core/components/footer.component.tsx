@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Container } from "@/core/components/container.component";
+import { SITE_LINKS } from "@/core/constants/site.constant";
 
 export function Footer() {
   return (
@@ -10,10 +11,10 @@ export function Footer() {
           <Link href="/about" data-testid="footer-about-link" className="hover:text-foreground">
             About
           </Link>
-          <Link href="https://github.com" data-testid="footer-github-link" className="hover:text-foreground">
+          <Link href={SITE_LINKS.github} data-testid="footer-github-link" className="hover:text-foreground">
             GitHub
           </Link>
-          <Link href="mailto:thanakorn.kthphu@gmail.com" data-testid="footer-contact-link" className="hover:text-foreground">
+          <Link href={`mailto:${SITE_LINKS.email}`} data-testid="footer-contact-link" className="hover:text-foreground">
             Contact
           </Link>
         </nav>

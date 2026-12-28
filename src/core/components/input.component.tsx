@@ -8,18 +8,19 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   ref?: React.Ref<HTMLInputElement>;
   label: string;
   labelAs?: "label" | "span";
+  hideLabel?: boolean;
   error?: string;
   testId: string;
 }
 
-export function Input({ label, labelAs = "label", error, testId, id, className, type, ...rest }: InputProps) {
+export function Input({ label, labelAs = "label", hideLabel = false, error, testId, id, className, type, ...rest }: InputProps) {
   const [showPassword, setShowPassword] = useState(false);
   const inputId = id ?? testId;
   const isPassword = type === "password";
   const LabelTag = labelAs;
   return (
     <div className="flex flex-col gap-1.5">
-      <LabelTag id={`${inputId}-label`} htmlFor={labelAs === "label" ? inputId : undefined} className="text-sm font-medium text-foreground">
+      <LabelTag id={`${inputId}-label`} htmlFor={labelAs === "label" ? inputId : undefined} className={cn("text-sm font-medium text-foreground", hideLabel && "sr-only")}>
         {label}
       </LabelTag>
       <div className="relative">

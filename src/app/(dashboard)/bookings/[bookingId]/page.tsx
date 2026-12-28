@@ -60,7 +60,7 @@ export default async function BookingDetailPage({ params }: BookingDetailPagePro
         )}
 
         {booking.status === "pending" && booking.userId === user._id && (
-          <BookingForm bookingId={booking._id} carId={booking.car} startDate={booking.startDate} endDate={booking.endDate} totalPrice={booking.totalPrice} />
+          <BookingForm bookingId={booking._id} expiresAt={booking.expiresAt} carId={booking.car} startDate={booking.startDate} endDate={booking.endDate} totalPrice={booking.totalPrice} />
         )}
       </Container>
     </>

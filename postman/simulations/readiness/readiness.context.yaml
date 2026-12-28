@@ -1,7 +1,20 @@
 purpose:
-  stands_in_for: Car rental backend GET /cars and GET /cars/:id
-  unblocks: Test the real browser Axios client and Next proxy under timeouts and HTTP failures
+  stands_in_for: Local stateful car rental API for browser auth, profile, cars, bookings and demo payment
+  unblocks: Test real Next pages, actions, Axios and the proxy against controlled responses without Atlas writes
 assumptions:
+  - id: browser-workflow-model
+    status: unknown
+    claim: The local model supplies disposable users, uploads, booking pagination/search, expiry and demo payment responses.
+    reason: Authentication tokens, validation, database transactions and Cloudinary uploads are simulated. Uploaded photos return a local image asset; this does not verify the real provider or deployed backend.
+    verification: Repeatable browser coverage is in tests/e2e/core-flows.spec.ts. Real Nest/Mongo search and ownership are checked separately in the backend flow suite. The legacySearch control models an older API that silently ignores search. No Postman workspace/owner resource search was performed because the CLI is signed out.
+    source: postman/mocks/readiness-api/default.js; tests/e2e/core-flows.spec.ts
+    updated_at: '2026-12-27'
+  - id: cloudflare-challenge
+    status: verified
+    claim: The deployed login can return HTML 429 with cf-mitigated challenge before reaching Nest validation.
+    verification: On 2026-12-27 the deployment-checks collection made two requests and ran six assertions; five failed. Empty login returned HTML 429 with cf-mitigated challenge; public cars returned non-JSON 429. The simulation reproduces this response shape; it cannot establish that the hosting rule has been fixed.
+    source: postman/collections/deployment-checks; src/core/utils/upstream-error.util.ts
+    updated_at: '2026-12-27'
   - id: provider-failure-shapes
     status: unknown
     claim: An unavailable deployed backend may return JSON 503, HTML 502, or delay beyond the client timeout.

@@ -6,6 +6,7 @@ import { ListFilter, Search } from "lucide-react";
 import type { BookingStatus } from "@/core/types/booking.type";
 import { Button, buttonVariants } from "@/core/components/button.component";
 import { Modal } from "@/core/components/modal.component";
+import { Input } from "@/core/components/input.component";
 import { Select } from "@/core/components/select.component";
 import { BOOKING_SORT_OPTIONS, BOOKING_STATUS_OPTIONS } from "./booking-filter.constant";
 import { getBookingsHref } from "./booking-filter.util";
@@ -27,18 +28,19 @@ export function BookingFilters({ status, search, sort }: BookingFiltersProps) {
           key={search}
           action="/bookings"
           method="get"
-          aria-labelledby="booking-search-label"
+          aria-labelledby="booking-search-input-label"
           data-testid="booking-search-form"
           className="relative min-w-0 flex-1 sm:w-64"
         >
-          <label id="booking-search-label" htmlFor="booking-search-input" className="sr-only">Search by car name or booking ID</label>
           <input type="hidden" name="status" value={status ?? ""} />
           <input type="hidden" name="sort" value={sort} />
-          <input
-            id="booking-search-input"
-            data-testid="booking-search-input"
+          <Input
+            label="Search by car name or booking ID"
+            hideLabel
+            testId="booking-search-input"
             type="search"
             name="search"
+            maxLength={100}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search..."
@@ -47,7 +49,7 @@ export function BookingFilters({ status, search, sort }: BookingFiltersProps) {
             autoCapitalize="none"
             spellCheck={false}
             enterKeyHint="search"
-            className="h-9 w-full rounded-button border border-border bg-background py-2 pr-3 pl-9 text-base text-foreground outline-none focus:border-brand sm:text-sm pointer-coarse:h-12 pointer-coarse:pl-12"
+            className="h-9! py-2 pl-9! text-base! sm:text-sm! pointer-coarse:h-12! pointer-coarse:pl-12!"
           />
           <button
             type="submit"

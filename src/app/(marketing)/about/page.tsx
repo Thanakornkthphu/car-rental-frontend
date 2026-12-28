@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Container } from "@/core/components/container.component";
 import { Card } from "@/core/components/card.component";
 import { Badge } from "@/core/components/badge.component";
+import { SITE_LINKS } from "@/core/constants/site.constant";
 
 const TECH_STACK = ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS v4", "Server Actions"];
 
@@ -31,11 +32,11 @@ export default function AboutPage() {
       <Card padding="md" className="flex flex-col gap-3">
         <h2 className="font-semibold text-foreground">Get in touch</h2>
         <div className="flex flex-col gap-2 text-sm">
-          <Link href="mailto:hello@example.com" data-testid="about-email-link" className="text-brand hover:underline">
-            hello@example.com
+          <Link href={`mailto:${SITE_LINKS.email}`} data-testid="about-email-link" className="text-brand hover:underline">
+            {SITE_LINKS.email}
           </Link>
-          <Link href="https://github.com" data-testid="about-github-link" className="text-brand hover:underline">
-            github.com
+          <Link href={SITE_LINKS.github} data-testid="about-github-link" className="text-brand hover:underline">
+            View project on GitHub
           </Link>
         </div>
       </Card>

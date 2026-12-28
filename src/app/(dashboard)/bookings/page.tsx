@@ -25,15 +25,15 @@ export default async function MyBookingsPage({ searchParams }: MyBookingsPagePro
 
   const user = await getCurrentUser();
   const filters = { userId: user?._id, status, sortBy: sort.sortBy, sortOrder: sort.sortOrder };
-  const result = search
-    ? { data: await getAllBookings(filters), totalPages: 1 }
-    : await getBookings({ ...filters, page, limit: BOOKINGS_PAGE_SIZE });
+  const result = await getBookings({ ...filters, search, page, limit: BOOKINGS_PAGE_SIZE });
+  const legacySearch = Boolean(search && !result.searchApplied);
+  if (legacySearch) result.data = await getAllBookings(filters);
   const carIds = [...new Set(result.data.map((booking) => booking.car))];
   const cars = new Map(await Promise.all(carIds.map(async (id) => [id, await getCarById(id)] as const)));
-  const matches = filterBookings(result.data, cars, search);
-  const totalPages = search ? Math.max(1, Math.ceil(matches.length / BOOKINGS_PAGE_SIZE)) : result.totalPages;
-  const currentPage = search ? Math.min(page, totalPages) : page;
-  const bookings = search ? matches.slice((currentPage - 1) * BOOKINGS_PAGE_SIZE, currentPage * BOOKINGS_PAGE_SIZE) : matches;
+  const matches = legacySearch ? filterBookings(result.data, cars, search) : result.data;
+  const totalPages = legacySearch ? Math.max(1, Math.ceil(matches.length / BOOKINGS_PAGE_SIZE)) : result.totalPages;
+  const currentPage = legacySearch ? Math.min(page, totalPages) : page;
+  const bookings = legacySearch ? matches.slice((currentPage - 1) * BOOKINGS_PAGE_SIZE, currentPage * BOOKINGS_PAGE_SIZE) : matches;
   const hasFilters = Boolean(status || search);
 
   return (

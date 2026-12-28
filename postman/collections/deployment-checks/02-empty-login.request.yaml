@@ -1,0 +1,18 @@
+$kind: http-request
+name: Empty login reaches Nest validation
+order: 2000
+method: POST
+url: '{{baseUrl}}/auth/login'
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: '{}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      console.log('Login reachability', JSON.stringify({ status: pm.response.code, contentType: pm.response.headers.get('content-type'), challenge: pm.response.headers.get('cf-mitigated'), ray: pm.response.headers.get('cf-ray') }));
+      pm.test('No Cloudflare browser challenge', () => pm.expect(pm.response.headers.get('cf-mitigated')).not.to.equal('challenge'));
+      pm.test('Response is JSON', () => pm.expect(pm.response.headers.get('content-type') || '').to.include('application/json'));
+      pm.test('Missing credentials are rejected by API validation', () => pm.response.to.have.status(400));

@@ -11,13 +11,14 @@ interface ApiBooking {
   endDate: string;
   totalPrice: number;
   status: BookingStatus;
+  expiresAt?: string;
   createdAt?: string;
   updatedAt?: string;
 }
 
 interface BookingsResponse {
   data: ApiBooking[];
-  meta: { total: number; page: string | number; totalPages: number };
+  meta: { total: number; page: string | number; totalPages: number; searchApplied?: boolean };
 }
 
 function toId(value: string | { _id?: string; id?: string }): string {
@@ -33,13 +34,15 @@ function toBooking(booking: ApiBooking): Booking {
     endDate: booking.endDate,
     totalPrice: booking.totalPrice,
     status: booking.status,
+    expiresAt: booking.expiresAt,
     createdAt: booking.createdAt ?? "",
     updatedAt: booking.updatedAt ?? "",
   };
 }
 
-export async function getBookings(filters: BookingSearchParams & { userId?: string } = {}): Promise<Paginated<Booking>> {
+export async function getBookings(filters: BookingSearchParams & { userId?: string } = {}): Promise<Paginated<Booking> & { searchApplied?: boolean }> {
   const params = new URLSearchParams();
+  if (filters.search?.trim()) params.set("search", filters.search.trim());
   if (filters.status) params.set("status", filters.status);
   if (filters.page) params.set("page", String(filters.page));
   if (filters.limit) params.set("limit", String(filters.limit));
@@ -51,11 +54,12 @@ export async function getBookings(filters: BookingSearchParams & { userId?: stri
     total: response.meta.total,
     page: Number(response.meta.page),
     totalPages: Math.max(response.meta.totalPages, 1),
+    searchApplied: response.meta.searchApplied,
   };
 }
 
 export async function getAllBookings(filters: Omit<BookingSearchParams, "page" | "limit"> & { userId?: string } = {}): Promise<Booking[]> {
-  // shortcut: Load all pages for search until the backend supports a paginated search query.
+  // shortcut: Read all pages only for older deployments; remove after every backend returns searchApplied.
   const SEARCH_BATCH_SIZE = 100;
   const firstPage = await getBookings({ ...filters, page: 1, limit: SEARCH_BATCH_SIZE });
   const bookings = [...firstPage.data];

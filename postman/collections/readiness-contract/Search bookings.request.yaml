@@ -1,0 +1,8 @@
+$kind: http-request
+name: Search bookings
+description: Literal car-name or booking-ID search before pagination. Requires the backend search release.
+order: 3000
+method: GET
+url: '{{baseUrl}}/booking?search=Toyota&page=1&limit=10&sortBy=createdAt&sortOrder=desc'
+headers:
+  Accept: application/json
